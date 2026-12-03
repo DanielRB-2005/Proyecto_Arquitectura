@@ -4,7 +4,10 @@ Implementación en Verilog del datapath monociclo MIPS con las 13 instrucciones 
 (`add, sub, slt, or, and, addi, slti, andi, ori, sw, lw, beq, j`), testbenches con comprobación
 automática y un reporte técnico web en `docs/index.html`.
 
-**Integrantes:** _[COMPLETAR]_  
+**Integrantes:** 
+Esther Jacqueline Bernardino Gómez
+Daniel Ramirez Bautista
+
 **Repositorio:** https://github.com/DanielRB-2005/Proyecto_Arquitectura  
 **Reporte web:** https://danielrb-2005.github.io/Proyecto_Arquitectura/
 
