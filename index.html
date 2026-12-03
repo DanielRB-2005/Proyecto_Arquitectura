@@ -45,9 +45,15 @@
 
 <h2 id="integrantes">Integrantes y repositorio</h2>
 <div class="card">
-  <p><span class="todo">[COMPLETAR: nombre completo y aportación de cada integrante]</span></p>
-  <p>Repositorio: <span class="todo">[COMPLETAR: enlace al repositorio de GitHub]</span></p>
-  <p>Herramientas: Icarus Verilog / ModelSim <span class="todo">[COMPLETAR: versión]</span>, GTKWave (opcional), Python 3 (solo para generar pruebas y reporte).</p>
+  <p><b>Integrantes:</b></p>
+  <ul>
+    <li>Daniel Ramirez Bautista</li>
+    <li>Esther Jaqueline COMPLETAR<span class="todo">[COMPLETAR]</span></li>
+  </ul>
+  <p><span class="todo"> </span></p>
+  <p>Repositorio: <a href="https://github.com/DanielRB-2005/Proyecto_Arquitectura">https://github.com/DanielRB-2005/Proyecto_Arquitectura</a></p>
+  <p>Reporte web: <a href="https://danielrb-2005.github.io/Proyecto_Arquitectura/">https://danielrb-2005.github.io/Proyecto_Arquitectura/</a> <span class="todo"></span></p>
+  <p>Herramientas: ModelSim Intel FPGA Edition 2020.1 (vlog 2020.02) para compilar, simular y ver formas de onda; Python 3 (solo biblioteca estándar) para generar pruebas y reporte <span class="todo">[COMPLETAR: salida de python --version]</span>; Git y GitHub para el control de versiones.</span>.</p>
 </div>
 
 <h2 id="objetivo">Objetivo y alcance</h2>
@@ -140,31 +146,31 @@ flowchart LR
 <p>Cada caso parte de un estado inicial documentado, aplica una instrucción, da un ciclo de reloj y compara controles, registros, memoria y PC. Bus de controles: {RegDst, ALUSrc, MemtoReg, RegWrite, MemRead, MemWrite, Branch, Jump, ExtOp, ALUOp}.</p>
 <div class="scroll"><table>
 <tr><th>#</th><th>Instrucción</th><th>Código máquina</th><th>PC y estado inicial</th><th>Controles esperados</th><th>Esperado</th><th>Observado y resultado</th></tr>
-<tr><td>1</td><td>add $t2,$t0,$t1</td><td>0x01095020</td><td>PC=0x00000000<br>$t0=0x00000005<br>$t1=0x00000007</td><td>100100000010</td><td>$t2=0x0000000C<br>PC=0x00000004</td><td></td></tr>
-<tr><td>2</td><td>sub $t2,$t0,$t1</td><td>0x01095022</td><td>PC=0x00000000<br>$t0=0x00000005<br>$t1=0x00000007</td><td>100100000010</td><td>$t2=0xFFFFFFFE<br>PC=0x00000004</td><td></td></tr>
-<tr><td>3</td><td>slt $t2,$t0,$t1</td><td>0x0109502A</td><td>PC=0x00000000<br>$t0=0xFFFFFFFD<br>$t1=0x00000002<br>$t2=0x00000063</td><td>100100000010</td><td>$t2=0x00000001<br>PC=0x00000004</td><td></td></tr>
-<tr><td>4</td><td>slt $t2,$t0,$t1</td><td>0x0109502A</td><td>PC=0x00000000<br>$t0=0x00000002<br>$t1=0xFFFFFFFD<br>$t2=0x00000063</td><td>100100000010</td><td>$t2=0x00000000<br>PC=0x00000004</td><td></td></tr>
-<tr><td>5</td><td>or $t2,$t0,$t1</td><td>0x01095025</td><td>PC=0x00000000<br>$t0=0x0F0F0F0F<br>$t1=0x00FF00FF</td><td>100100000010</td><td>$t2=0x0FFF0FFF<br>PC=0x00000004</td><td></td></tr>
-<tr><td>6</td><td>and $t2,$t0,$t1</td><td>0x01095024</td><td>PC=0x00000000<br>$t0=0x0F0F0F0F<br>$t1=0x00FF00FF</td><td>100100000010</td><td>$t2=0x000F000F<br>PC=0x00000004</td><td></td></tr>
-<tr><td>7</td><td>addi $t0,$t1,-4</td><td>0x2128FFFC</td><td>PC=0x00000000<br>$t1=0x0000000A</td><td>010100000000</td><td>$t0=0x00000006<br>PC=0x00000004</td><td></td></tr>
-<tr><td>8</td><td>slti $t0,$t1,-1</td><td>0x2928FFFF</td><td>PC=0x00000000<br>$t1=0xFFFFFFFB</td><td>010100000011</td><td>$t0=0x00000001<br>PC=0x00000004</td><td></td></tr>
-<tr><td>9</td><td>slti $t0,$t1,-1</td><td>0x2928FFFF</td><td>PC=0x00000000<br>$t1=0x00000003<br>$t0=0x00000063</td><td>010100000011</td><td>$t0=0x00000000<br>PC=0x00000004</td><td></td></tr>
-<tr><td>10</td><td>andi $t0,$t1,0x8FF0</td><td>0x31288FF0</td><td>PC=0x00000000<br>$t1=0xFFFFFFFF</td><td>010100001100</td><td>$t0=0x00008FF0<br>PC=0x00000004</td><td></td></tr>
-<tr><td>11</td><td>ori $t0,$t1,0x8001</td><td>0x35288001</td><td>PC=0x00000000<br>$t1=0x10000000</td><td>010100001101</td><td>$t0=0x10008001<br>PC=0x00000004</td><td></td></tr>
-<tr><td>12</td><td>sw $t0,8($t1)</td><td>0xAD280008</td><td>PC=0x00000000<br>$t0=0xDEADBEEF<br>$t1=0x00000010</td><td>010001000000</td><td>mem[0x18]=0xDEADBEEF<br>PC=0x00000004</td><td></td></tr>
-<tr><td>13</td><td>sw $t0,-4($t1)</td><td>0xAD28FFFC</td><td>PC=0x00000000<br>$t0=0x01020304<br>$t1=0x00000020</td><td>010001000000</td><td>mem[0x1C]=0x01020304<br>PC=0x00000004</td><td></td></tr>
-<tr><td>14</td><td>lw $t0,4($t1)</td><td>0x8D280004</td><td>PC=0x00000000<br>$t1=0x00000008<br>mem[0x0C]=0x12345678</td><td>011110000000</td><td>$t0=0x12345678<br>PC=0x00000004</td><td></td></tr>
-<tr><td>15</td><td>lw $t0,-8($t1)</td><td>0x8D28FFF8</td><td>PC=0x00000000<br>$t1=0x00000020<br>mem[0x18]=0xAABBCCDD</td><td>011110000000</td><td>$t0=0xAABBCCDD<br>PC=0x00000004</td><td></td></tr>
-<tr><td>16</td><td>beq $t0,$t1,3</td><td>0x11090003</td><td>PC=0x00000020<br>$t0=0x00000009<br>$t1=0x00000009</td><td>000000100001</td><td>PC=0x00000030</td><td></td></tr>
-<tr><td>17</td><td>beq $t0,$t1,3</td><td>0x11090003</td><td>PC=0x00000020<br>$t0=0x00000001<br>$t1=0x00000002</td><td>000000100001</td><td>PC=0x00000024</td><td></td></tr>
-<tr><td>18</td><td>beq $t0,$t1,-2</td><td>0x1109FFFE</td><td>PC=0x00000040<br>$t0=0x00000007<br>$t1=0x00000007</td><td>000000100001</td><td>PC=0x0000003C</td><td></td></tr>
-<tr><td>19</td><td>j 0x40</td><td>0x08000040</td><td>PC=0x00000010</td><td>000000010000</td><td>PC=0x00000100</td><td></td></tr>
-<tr><td>20</td><td>j 0x20</td><td>0x08000020</td><td>PC=0x10000008</td><td>000000010000</td><td>PC=0x10000080</td><td></td></tr>
-<tr><td>21</td><td>add $zero,$t0,$t1</td><td>0x01090020</td><td>PC=0x00000000<br>$t0=0x00000005<br>$t1=0x00000007</td><td>100100000010</td><td>$zero=0x00000000<br>PC=0x00000004</td><td></td></tr>
-<tr><td>22</td><td>addi $zero,$zero,5</td><td>0x20000005</td><td>PC=0x00000000</td><td>010100000000</td><td>$zero=0x00000000<br>PC=0x00000004</td><td></td></tr>
+<tr><td>1</td><td>add $t2,$t0,$t1</td><td>0x01095020</td><td>PC=0x00000000<br>$t0=0x00000005<br>$t1=0x00000007</td><td>100100000010</td><td>$t2=0x0000000C<br>PC=0x00000004</td><td>Igual al esperado<br><b>PASA</b></td></tr>
+<tr><td>2</td><td>sub $t2,$t0,$t1</td><td>0x01095022</td><td>PC=0x00000000<br>$t0=0x00000005<br>$t1=0x00000007</td><td>100100000010</td><td>$t2=0xFFFFFFFE<br>PC=0x00000004</td><td>Igual al esperado<br><b>PASA</b></td></tr>
+<tr><td>3</td><td>slt $t2,$t0,$t1</td><td>0x0109502A</td><td>PC=0x00000000<br>$t0=0xFFFFFFFD<br>$t1=0x00000002<br>$t2=0x00000063</td><td>100100000010</td><td>$t2=0x00000001<br>PC=0x00000004</td><td>Igual al esperado<br><b>PASA</b></td></tr>
+<tr><td>4</td><td>slt $t2,$t0,$t1</td><td>0x0109502A</td><td>PC=0x00000000<br>$t0=0x00000002<br>$t1=0xFFFFFFFD<br>$t2=0x00000063</td><td>100100000010</td><td>$t2=0x00000000<br>PC=0x00000004</td><td>Igual al esperado<br><b>PASA</b></td></tr>
+<tr><td>5</td><td>or $t2,$t0,$t1</td><td>0x01095025</td><td>PC=0x00000000<br>$t0=0x0F0F0F0F<br>$t1=0x00FF00FF</td><td>100100000010</td><td>$t2=0x0FFF0FFF<br>PC=0x00000004</td><td>Igual al esperado<br><b>PASA</b></td></tr>
+<tr><td>6</td><td>and $t2,$t0,$t1</td><td>0x01095024</td><td>PC=0x00000000<br>$t0=0x0F0F0F0F<br>$t1=0x00FF00FF</td><td>100100000010</td><td>$t2=0x000F000F<br>PC=0x00000004</td><td>Igual al esperado<br><b>PASA</b></td></tr>
+<tr><td>7</td><td>addi $t0,$t1,-4</td><td>0x2128FFFC</td><td>PC=0x00000000<br>$t1=0x0000000A</td><td>010100000000</td><td>$t0=0x00000006<br>PC=0x00000004</td><td>Igual al esperado<br><b>PASA</b></td></tr>
+<tr><td>8</td><td>slti $t0,$t1,-1</td><td>0x2928FFFF</td><td>PC=0x00000000<br>$t1=0xFFFFFFFB</td><td>010100000011</td><td>$t0=0x00000001<br>PC=0x00000004</td><td>Igual al esperado<br><b>PASA</b></td></tr>
+<tr><td>9</td><td>slti $t0,$t1,-1</td><td>0x2928FFFF</td><td>PC=0x00000000<br>$t1=0x00000003<br>$t0=0x00000063</td><td>010100000011</td><td>$t0=0x00000000<br>PC=0x00000004</td><td>Igual al esperado<br><b>PASA</b></td></tr>
+<tr><td>10</td><td>andi $t0,$t1,0x8FF0</td><td>0x31288FF0</td><td>PC=0x00000000<br>$t1=0xFFFFFFFF</td><td>010100001100</td><td>$t0=0x00008FF0<br>PC=0x00000004</td><td>Igual al esperado<br><b>PASA</b></td></tr>
+<tr><td>11</td><td>ori $t0,$t1,0x8001</td><td>0x35288001</td><td>PC=0x00000000<br>$t1=0x10000000</td><td>010100001101</td><td>$t0=0x10008001<br>PC=0x00000004</td><td>Igual al esperado<br><b>PASA</b></td></tr>
+<tr><td>12</td><td>sw $t0,8($t1)</td><td>0xAD280008</td><td>PC=0x00000000<br>$t0=0xDEADBEEF<br>$t1=0x00000010</td><td>010001000000</td><td>mem[0x18]=0xDEADBEEF<br>PC=0x00000004</td><td>Igual al esperado<br><b>PASA</b></td></tr>
+<tr><td>13</td><td>sw $t0,-4($t1)</td><td>0xAD28FFFC</td><td>PC=0x00000000<br>$t0=0x01020304<br>$t1=0x00000020</td><td>010001000000</td><td>mem[0x1C]=0x01020304<br>PC=0x00000004</td><td>Igual al esperado<br><b>PASA</b></td></tr>
+<tr><td>14</td><td>lw $t0,4($t1)</td><td>0x8D280004</td><td>PC=0x00000000<br>$t1=0x00000008<br>mem[0x0C]=0x12345678</td><td>011110000000</td><td>$t0=0x12345678<br>PC=0x00000004</td><td>Igual al esperado<br><b>PASA</b></td></tr>
+<tr><td>15</td><td>lw $t0,-8($t1)</td><td>0x8D28FFF8</td><td>PC=0x00000000<br>$t1=0x00000020<br>mem[0x18]=0xAABBCCDD</td><td>011110000000</td><td>$t0=0xAABBCCDD<br>PC=0x00000004</td><td>Igual al esperado<br><b>PASA</b></td></tr>
+<tr><td>16</td><td>beq $t0,$t1,3</td><td>0x11090003</td><td>PC=0x00000020<br>$t0=0x00000009<br>$t1=0x00000009</td><td>000000100001</td><td>PC=0x00000030</td><td>Igual al esperado<br><b>PASA</b></td></tr>
+<tr><td>17</td><td>beq $t0,$t1,3</td><td>0x11090003</td><td>PC=0x00000020<br>$t0=0x00000001<br>$t1=0x00000002</td><td>000000100001</td><td>PC=0x00000024</td><td>Igual al esperado<br><b>PASA</b></td></tr>
+<tr><td>18</td><td>beq $t0,$t1,-2</td><td>0x1109FFFE</td><td>PC=0x00000040<br>$t0=0x00000007<br>$t1=0x00000007</td><td>000000100001</td><td>PC=0x0000003C</td><td>Igual al esperado<br><b>PASA</b></td></tr>
+<tr><td>19</td><td>j 0x40</td><td>0x08000040</td><td>PC=0x00000010</td><td>000000010000</td><td>PC=0x00000100</td><td>Igual al esperado<br><b>PASA</b></td></tr>
+<tr><td>20</td><td>j 0x20</td><td>0x08000020</td><td>PC=0x10000008</td><td>000000010000</td><td>PC=0x10000080</td><td>Igual al esperado<br><b>PASA</b></td></tr>
+<tr><td>21</td><td>add $zero,$t0,$t1</td><td>0x01090020</td><td>PC=0x00000000<br>$t0=0x00000005<br>$t1=0x00000007</td><td>100100000010</td><td>$zero=0x00000000<br>PC=0x00000004</td><td>Igual al esperado<br><b>PASA</b></td></tr>
+<tr><td>22</td><td>addi $zero,$zero,5</td><td>0x20000005</td><td>PC=0x00000000</td><td>010100000000</td><td>$zero=0x00000000<br>PC=0x00000004</td><td>Igual al esperado<br><b>PASA</b></td></tr>
 </table></div>
 <p class="mut">Los casos 3 y 4 comprueban slt con signo (-3 &lt; 2 es verdadero; 2 &lt; -3 es falso). Los casos 10 y 11 usan bit 15 = 1 para comprobar la extensión con ceros. Los casos 16 y 17 son beq tomado y no tomado. Los casos 21 y 22 intentan escribir en $zero.</p>
-<div class="card"><span class="todo">[COMPLETAR: en la columna «Observado y resultado» pegar lo que mostró ModelSim para cada caso y marcar PASA o FALLA. Resultado de tb_cases: ___ casos pasan, ___ fallan.]</span></div>
+<div class="card">Resultado de <code>tb_cases</code> en ModelSim Intel FPGA Edition 2020.1 (24/nov/2026): <b>22 casos pasan, 0 fallan</b>. La compilación terminó con 0 errores y 0 advertencias. El testbench compara con igualdad exacta, por lo que «PASA» significa que cada valor observado fue idéntico al esperado.</div>
 
 <h3>Programa completo (formatos R, I y J)</h3>
 <p>El archivo <code>tests/prog.hex</code> carga un programa de 21 instrucciones que usa los tres formatos, con un <code>beq</code> tomado, otro no tomado y un <code>j</code>. Se ejecuta durante 24 ciclos con <code>$s0 = 0x0C</code>, <code>$s3 = 0x20</code> y <code>mem[0x40] = 0xCAFEF00D</code>. Resultado en ModelSim: <b>PROGRAMA COMPLETO CORRECTO (34 comprobaciones, 0 fallas)</b>.</p>
@@ -176,28 +182,35 @@ flowchart LR
 </div>
 
 <h2 id="problemas">Problemas y soluciones</h2>
-<div class="card"><span class="todo">[COMPLETAR: problemas reales que encontró el equipo y cómo los resolvió]</span></div>
+<div class="card">
+  <p><b>1. ModelSim no encontraba los archivos de prueba.</b> Los testbenches leen <code>tests/cases.vh</code> y <code>tests/prog.hex</code> con rutas relativas, y la simulación se había iniciado desde otra carpeta; además, la ruta escrita con <code>\</code> hacía fallar el <code>cd</code>. <i>Solución:</i> escribir la ruta con <code>/</code>, confirmar con <code>pwd</code> y <code>ls</code> que se estaba en la raíz del proyecto y volver a compilar.</p>
+  <p><b>2. No se veían las formas de onda.</b> Tras <code>run -all</code> solo aparecía texto en la consola. La ventana Wave estaba cerrada y no había señales agregadas. <i>Solución:</i> abrir View → Wave, agregar las señales con <code>add wave</code> y ajustar con <code>wave zoom full</code>; esos comandos quedaron en <code>waves.do</code>.</p>
+  <p><b>3. Ejecutar los comandos uno por uno era lento y propenso a errores.</b> Cada corrida exigía repetir <code>vlib</code>, <code>vlog</code>, <code>vsim</code> y <code>run</code> a mano. <i>Solución:</i> crear <code>run_modelsim.bat</code>, que compila, ejecuta los dos testbenches, guarda los logs en <code>build/</code> y ofrece abrir las ondas.</p>
+</div>
 
 <h2 id="conclusiones">Conclusiones individuales</h2>
-<div class="card"><span class="todo">Daniel Ramirez Bautista_ 
-Con este proyecto entendí cómo funciona un procesador monociclo MIPS de principio a fin.
-  Antes veía el datapath como un diagrama con muchos bloques y flechas, y al simularlo en ModelSim pude ver cómo una instrucción recorre esos 
-  bloques en un solo ciclo de reloj: se lee de la memoria, la unidad de control activa las señales, el banco de registros y la ALU hacen su trabajo y, en el flanco de subida, 
-  se actualizan el PC, los registros y la memoria.</span></div>
+<div class="card">
+  <p><b>Daniel Ramirez Bautista</b></p>
+  <p>Con este proyecto entendí cómo funciona un procesador monociclo MIPS de principio a fin. Antes veía el datapath como un diagrama con muchos bloques y flechas, y al simularlo en ModelSim pude ver cómo una instrucción recorre esos bloques en un solo ciclo de reloj: se lee de la memoria, la unidad de control activa las señales, el banco de registros y la ALU hacen su trabajo y, en el flanco de subida, se actualizan el PC, los registros y la memoria.</p>
+</div>
+<div class="card">
+  <p><b>Esther Jaqueline </b></p>
+  <p><span class="todo">[COMPLETAR!!!!]</span></p>
+</div>
 
 <h2 id="ia">Declaración de uso de IA</h2>
 <div class="card">
   <p><b>Herramienta:</b> Claude (Anthropic).</p>
   <p><b>Propósito:</b> generación inicial de los módulos Verilog, testbenches, vectores de prueba, scripts de apoyo y plantilla de este reporte.</p>
   <p><b>Aportes incorporados:</b> carpetas <code>src/</code>, <code>tb/</code>, <code>tests/</code>, <code>tools/</code> y <code>docs/</code>.</p>
-  <p><b>Validación:</b> <span class="todo">[COMPLETAR: qué revisó el equipo, qué ejecutó en ModelSim, qué cambios hizo al código]</span></p>
+  <p><b>Validación:</b> el equipo compiló y ejecutó el proyecto en ModelSim Intel FPGA Edition 2020.1 el 24/nov/2026: compilación con 0 errores y 0 advertencias, <code>tb_cases</code> con 22/22 casos correctos y <code>tb_program</code> con 34/34 comprobaciones correctas (PC final 0x50). Los valores esperados se escribieron a mano y se contrastaron con un modelo de referencia independiente en Python (<code>tools/mips.py</code>). Se revisaron las formas de onda del programa completo contra el recorrido esperado. <span class="todo"></span></p>
 </div>
 
 <h2 id="referencias">Referencias</h2>
 <ul>
   <li>D. A. Patterson y J. L. Hennessy, <i>Computer Organization and Design: The Hardware/Software Interface</i>, 5.ª ed., cap. 4.</li>
   <li>Material, diagramas y prácticas del curso (diapositiva 17, datapath monociclo).</li>
-  <li><span class="todo">[COMPLETAR: otras fuentes o código externo usado]</span></li>
+  <li><span class="todo"></span></li>
 </ul>
 
 </main>
