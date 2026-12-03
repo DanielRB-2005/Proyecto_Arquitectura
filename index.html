@@ -1,6 +1,8 @@
 
 <!-- PEDIRLE A LA IA QUE ARREGLE LA INTERFAZ QUE ESTA HORRIBLE -->
 <!-- CAMBIAR COLORES QUE ME QUEMAN LOS OJOS -->
+
+
 <!doctype html>
 <html lang="es">
 <head>
@@ -25,7 +27,7 @@
   code{font-family:ui-monospace,Consolas,monospace;font-size:.85em}
   .todo{background:#fff3b0;color:#4a3b00;padding:0 .3rem;border-radius:3px}
   .card{background:var(--card);border:1px solid var(--line);border-radius:8px;padding:.7rem 1rem;margin:.8rem 0}
-  img{max-width:100%;height:auto}
+  img{max-width:100%;height:auto;border:1px solid var(--line);border-radius:4px}
 </style>
 </head>
 <body>
@@ -48,12 +50,11 @@
   <p><b>Integrantes:</b></p>
   <ul>
     <li>Daniel Ramirez Bautista</li>
-    <li>Esther Jaqueline COMPLETAR<span class="todo">[COMPLETAR]</span></li>
+    <li>Esther Jaqueline <span class="todo">[COMPLETAR: apellidos]</span></li>
   </ul>
-  <p><span class="todo"> </span></p>
   <p>Repositorio: <a href="https://github.com/DanielRB-2005/Proyecto_Arquitectura">https://github.com/DanielRB-2005/Proyecto_Arquitectura</a></p>
-  <p>Reporte web: <a href="https://danielrb-2005.github.io/Proyecto_Arquitectura/">https://danielrb-2005.github.io/Proyecto_Arquitectura/</a> <span class="todo"></span></p>
-  <p>Herramientas: ModelSim Intel FPGA Edition 2020.1 (vlog 2020.02) para compilar, simular y ver formas de onda; Python 3 (solo biblioteca estándar) para generar pruebas y reporte <span class="todo">[COMPLETAR: salida de python --version]</span>; Git y GitHub para el control de versiones.</span>.</p>
+  <p>Reporte web: <a href="https://danielrb-2005.github.io/Proyecto_Arquitectura/">https://danielrb-2005.github.io/Proyecto_Arquitectura/</a></p>
+  <p>Herramientas: ModelSim Intel FPGA Edition 2020.1 (vlog 2020.02) para compilar, simular y ver formas de onda; Python 3 (solo biblioteca estándar) para generar pruebas y reporte <span class="todo">[COMPLETAR: salida de python --version]</span>; Git y GitHub para el control de versiones.</p>
 </div>
 
 <h2 id="objetivo">Objetivo y alcance</h2>
@@ -128,11 +129,12 @@ flowchart LR
 </table></div>
 
 <h2 id="instrucciones">Instrucciones implementadas</h2>
+<p>El procesador entiende 13 instrucciones. Se agrupan en tres formatos, según cómo se reparten los 32 bits de cada instrucción.</p>
 <ul>
-  <li><b>Formato R</b> (add, sub, slt, or, and): <code>op[31:26] rs[25:21] rt[20:16] rd[15:11] shamt[10:6] funct[5:0]</code>. slt compara con signo.</li>
-  <li><b>Formato I</b> (addi, slti, andi, ori, lw, sw, beq): <code>op rs rt inmediato[15:0]</code>. addi, slti, lw, sw y beq extienden con signo; andi y ori con ceros.</li>
-  <li><b>Formato J</b> (j): <code>op[31:26] índice[25:0]</code>. Destino = <code>{PC+4[31:28], índice, 00}</code>, sin ranura de retardo.</li>
-  <li>beq tomado: <code>PC + 4 + 4 × inmediato</code>. No tomado: <code>PC + 4</code>.</li>
+  <li><b>Formato R (operan entre registros):</b> add (suma), sub (resta), slt (guarda 1 si el primer registro es menor que el segundo, comparando con signo, y 0 si no), or y and (operaciones bit a bit). Los 32 bits se dividen en: opcode (6 bits, siempre <code>000000</code>), <code>rs</code> y <code>rt</code> (5 bits cada uno, los registros que se leen), <code>rd</code> (5 bits, el registro donde se guarda el resultado), <code>shamt</code> (5 bits, no se usa en este proyecto) y <code>funct</code> (6 bits, que indica cuál de las cinco operaciones hacer). Ejemplo: <code>add $t2,$t0,$t1</code> guarda en <code>$t2</code> la suma de <code>$t0</code> y <code>$t1</code>.</li>
+  <li><b>Formato I (usan una constante o la memoria):</b> addi (suma una constante), slti (compara con una constante), andi y ori (and u or con una constante), lw (lee una palabra de la memoria), sw (escribe una palabra en la memoria) y beq (salta si dos registros son iguales). Los bits son: opcode (6), <code>rs</code> (5), <code>rt</code> (5) y un número de 16 bits llamado inmediato. Ese número se agranda a 32 bits de dos maneras: <b>con signo</b> en addi, slti, lw, sw y beq (así pueden usarse números negativos) y <b>con ceros</b> en andi y ori (así un 1 en el bit 15 no se convierte en número negativo). En lw y sw, la dirección de memoria es el valor del registro base más el desplazamiento.</li>
+  <li><b>Formato J (salto):</b> <code>j</code> cambia el programa a otra dirección. Usa el opcode (6 bits) y un índice de 26 bits. La nueva dirección se arma juntando los 4 bits más altos de <code>PC+4</code>, el índice de 26 bits y dos ceros al final. Se usa el modelo didáctico sin «ranura de retardo», es decir, la instrucción que sigue al salto no se ejecuta.</li>
+  <li><b>Cuál es la siguiente instrucción:</b> normalmente el PC avanza 4 bytes (<code>PC + 4</code>). En <code>beq</code>, si los dos registros son iguales el PC va a <code>PC + 4 + 4 × inmediato</code>; si son distintos, sigue en <code>PC + 4</code>.</li>
 </ul>
 
 <h2 id="memorias">Organización de memorias</h2>
@@ -176,9 +178,31 @@ flowchart LR
 <p>El archivo <code>tests/prog.hex</code> carga un programa de 21 instrucciones que usa los tres formatos, con un <code>beq</code> tomado, otro no tomado y un <code>j</code>. Se ejecuta durante 24 ciclos con <code>$s0 = 0x0C</code>, <code>$s3 = 0x20</code> y <code>mem[0x40] = 0xCAFEF00D</code>. Resultado en ModelSim: <b>PROGRAMA COMPLETO CORRECTO (34 comprobaciones, 0 fallas)</b>.</p>
 
 <h2 id="ondas">Formas de onda explicadas</h2>
+<p>Las señales observadas son: <code>clk</code> (reloj), <code>w_pc</code> (PC), <code>w_instr</code> (instrucción en curso), <code>w_ctrl</code> (bus de 12 bits de control, en binario), <code>w_aluctl</code> (operación de la ALU, en binario), <code>w_alu</code> (resultado de la ALU), <code>w_zero</code> (indica que el resultado de la ALU es cero) y <code>w_t0</code>, <code>w_t1</code>, <code>w_t2</code>, <code>w_t3</code>, <code>w_s4</code> (registros). Cada ciclo dura 10 ns, y el PC y los registros se actualizan en el flanco de subida del reloj. Los valores se muestran en hexadecimal, salvo los controles, que están en binario.</p>
+
 <div class="card">
-  <p><span class="todo">[COMPLETAR: insertar las capturas de ModelSim con &lt;img src="img/onda_R.png" alt="Recorrido tipo R"&gt; y explicar cada una]</span></p>
-  <p class="mut">Señales: clk, w_pc (PC), w_instr (instrucción), w_ctrl (bus de controles), w_aluctl (operación de la ALU), w_alu (resultado), w_zero, w_t0 a w_t3 y w_s4 (registros). Recorridos sugeridos: R = add $t2,$t0,$t1 (PC 0x08, $t2 pasa de 0 a 2). I = lw $s4,0($s3) (PC 0x2C, $s4 pasa a 8) y beq tomado (PC 0x34 salta a 0x3C). J = j fin (PC 0x40 salta a 0x4C). Para cada captura, comparar lo esperado con lo obtenido.</p>
+  <p><b>Vista general del programa.</b></p>
+  <img src="img/onda_general.png" alt="Simulación completa del programa en ModelSim">
+  <p>El PC avanza de 4 en 4 hasta <code>0x34</code>, salta a <code>0x3C</code> (<code>beq</code> tomado), sigue a <code>0x40</code>, salta a <code>0x4C</code> (<code>j</code>) y termina repitiendo el salto en <code>0x50</code>. Los registros terminan en <code>$t0 = 5</code>, <code>$t1 = -3</code> (<code>0xFFFFFFFD</code> en complemento a 2), <code>$t2 = 2</code>, <code>$t3 = 8</code> y <code>$s4 = 8</code>, como se esperaba.</p>
+</div>
+
+<div class="card">
+  <p><b>Recorrido formato R: <code>add $t2,$t0,$t1</code> (PC 0x08).</b></p>
+  <img src="img/onda_R.png" alt="Recorrido tipo R: add">
+  <p><i>Esperado:</i> controles <code>100100000010</code> (RegDst = 1 y RegWrite = 1, ALUOp = 010), ALU en suma (<code>w_aluctl = 0010</code>) y resultado 5 + (-3) = 2. <i>Obtenido:</i> con la instrucción <code>0x01095020</code> en curso, <code>w_alu</code> muestra 2 durante el ciclo y, al llegar el flanco de reloj a los 26 ns, <code>w_t2</code> cambia de 0 a 2. En la misma captura se ve que a los 16 ns <code>w_t1</code> había tomado el valor -3 gracias al <code>addi</code> anterior. Coincide.</p>
+</div>
+
+<div class="card">
+  <p><b>Recorrido formato I: <code>lw $s4,0($s3)</code> (PC 0x2C) y <code>beq</code> tomado (PC 0x34).</b></p>
+  <img src="img/onda_I.png" alt="Recorrido tipo I: lw y beq">
+  <p><i>lw, esperado:</i> controles <code>011110000000</code> (ALUSrc, MemtoReg, RegWrite y MemRead en 1), ALU en suma y dirección <code>0x20</code> (<code>$s3</code> + 0), donde el <code>sw</code> anterior guardó el valor 8. <i>Obtenido:</i> <code>w_alu = 0x20</code> y, a los 116 ns, <code>w_s4</code> pasa de 0 a 8.</p>
+  <p><i>beq, esperado:</i> controles <code>000000100001</code> (Branch = 1); la ALU resta <code>$t3 - $s4 = 8 - 8 = 0</code>, <code>w_zero</code> sube a 1 y el PC salta a <code>0x3C</code>. <i>Obtenido:</i> <code>w_aluctl = 0110</code> (resta), <code>w_alu = 0</code>, <code>w_zero = 1</code> y, a los 136 ns, el PC pasa de <code>0x34</code> a <code>0x3C</code>, saltándose la instrucción de <code>0x38</code>. Coincide.</p>
+</div>
+
+<div class="card">
+  <p><b>Recorrido formato J: <code>j fin</code> (PC 0x40).</b></p>
+  <img src="img/onda_J.png" alt="Recorrido tipo J: j">
+  <p><i>Esperado:</i> controles <code>000000010000</code> (solo Jump = 1) y destino <code>{PC+4[31:28], índice, 00} = 0x4C</code>. <i>Obtenido:</i> la instrucción en curso es <code>0x08000013</code> y, a los 156 ns, el PC pasa de <code>0x40</code> a <code>0x4C</code>, sin ejecutar las instrucciones de <code>0x44</code> y <code>0x48</code>. En el siguiente ciclo se ejecuta <code>addi $s6,$zero,1</code> (<code>0x20160001</code>) y a los 166 ns el PC llega a <code>0x50</code>, donde el programa se queda repitiendo <code>j alto</code> (<code>0x08000014</code>). Coincide.</p>
 </div>
 
 <h2 id="problemas">Problemas y soluciones</h2>
@@ -194,8 +218,8 @@ flowchart LR
   <p>Con este proyecto entendí cómo funciona un procesador monociclo MIPS de principio a fin. Antes veía el datapath como un diagrama con muchos bloques y flechas, y al simularlo en ModelSim pude ver cómo una instrucción recorre esos bloques en un solo ciclo de reloj: se lee de la memoria, la unidad de control activa las señales, el banco de registros y la ALU hacen su trabajo y, en el flanco de subida, se actualizan el PC, los registros y la memoria.</p>
 </div>
 <div class="card">
-  <p><b>Esther Jaqueline </b></p>
-  <p><span class="todo">[COMPLETAR!!!!]</span></p>
+  <p><b>Esther Jaqueline</b></p>
+  <p><span class="todo">[COMPLETAR: conclusión de Esther, escrita por ella]</span></p>
 </div>
 
 <h2 id="ia">Declaración de uso de IA</h2>
@@ -203,14 +227,13 @@ flowchart LR
   <p><b>Herramienta:</b> Claude (Anthropic).</p>
   <p><b>Propósito:</b> generación inicial de los módulos Verilog, testbenches, vectores de prueba, scripts de apoyo y plantilla de este reporte.</p>
   <p><b>Aportes incorporados:</b> carpetas <code>src/</code>, <code>tb/</code>, <code>tests/</code>, <code>tools/</code> y <code>docs/</code>.</p>
-  <p><b>Validación:</b> el equipo compiló y ejecutó el proyecto en ModelSim Intel FPGA Edition 2020.1 el 24/nov/2026: compilación con 0 errores y 0 advertencias, <code>tb_cases</code> con 22/22 casos correctos y <code>tb_program</code> con 34/34 comprobaciones correctas (PC final 0x50). Los valores esperados se escribieron a mano y se contrastaron con un modelo de referencia independiente en Python (<code>tools/mips.py</code>). Se revisaron las formas de onda del programa completo contra el recorrido esperado. <span class="todo"></span></p>
+  <p><b>Validación:</b> el equipo compiló y ejecutó el proyecto en ModelSim Intel FPGA Edition 2020.1 el 24/nov/2026: compilación con 0 errores y 0 advertencias, <code>tb_cases</code> con 22/22 casos correctos y <code>tb_program</code> con 34/34 comprobaciones correctas (PC final 0x50). Los valores esperados se escribieron a mano y se contrastaron con un modelo de referencia independiente en Python (<code>tools/mips.py</code>). Se revisaron las formas de onda del programa completo contra el recorrido esperado.</p>
 </div>
 
 <h2 id="referencias">Referencias</h2>
 <ul>
   <li>D. A. Patterson y J. L. Hennessy, <i>Computer Organization and Design: The Hardware/Software Interface</i>, 5.ª ed., cap. 4.</li>
   <li>Material, diagramas y prácticas del curso (diapositiva 17, datapath monociclo).</li>
-  <li><span class="todo"></span></li>
 </ul>
 
 </main>
