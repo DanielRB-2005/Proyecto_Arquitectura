@@ -4,9 +4,14 @@ Implementación en Verilog del datapath monociclo MIPS con las 13 instrucciones 
 (`add, sub, slt, or, and, addi, slti, andi, ori, sw, lw, beq, j`), testbenches con comprobación
 automática y un reporte técnico web en `docs/index.html`.
 
-**Integrantes:** _[COMPLETAR]_  
+**Integrantes:** 
+
+Bernardino Gómez Esther Jacqueline
+
+Ramirez Bautista Daniel
+
 **Repositorio:** https://github.com/DanielRB-2005/Proyecto_Arquitectura  
-**Reporte web:** https://danielrb-2005.github.io/Proyecto_Arquitectura/ _[COMPLETAR: agregar enlace de Vercel cuando esté desplegado]_
+**Reporte web:** https://danielrb-2005.github.io/Proyecto_Arquitectura/ 
 
 ## Herramientas y dependencias
 
@@ -96,10 +101,6 @@ git add -A && git commit -m "Describe lo que hiciste"
 git push -u origin mi-nombre/tarea     # y abrir Pull Request para que otro integrante revise
 ```
 
-## Publicación en Vercel
-
-Importar el repositorio en Vercel; `vercel.json` ya indica que no hay build y que el sitio estático
-sale de `docs/`. Cada `git push` a `main` vuelve a publicar. Pongan el enlace final arriba, en «Reporte web».
 
 ## Uso de IA
 
