@@ -277,10 +277,15 @@ def main():
              '<a href="#ia">Uso de IA</a><a href="#referencias">Referencias</a></div></nav><main class="wrap">')
 
     h.append('<h2 id="integrantes">Integrantes y repositorio</h2>'
-             '<div class="card"><p><span class="todo">[COMPLETAR: nombre completo y rol/aportación de cada integrante]</span></p>'
+             '<div class="card"><table><tr><th>Integrante</th><th>Aportaciones</th></tr>'
+             '<tr><td>Esther Jacqueline Bernardino Gómez</td><td>Ejecutó <code>tb_cases</code> y <code>tb_program</code> en ModelSim en su equipo, '
+             'resolvió el error de rutas de los testbenches (<code>tests/</code>), subió al repositorio el proyecto completo y la mejora de diseño del reporte, '
+             'y redactó su conclusión individual.</td></tr>'
+             '<tr><td>Daniel (GitHub: DanielRB-2005)</td><td>Creó el repositorio y la primera versión de la página en GitHub Pages, '
+             'ejecutó la primera simulación completa en ModelSim (24/nov/2026: 0 errores, 22/22 casos, 34/34 comprobaciones) '
+             'y preparó <code>run_modelsim.bat</code> y <code>waves.do</code>.</td></tr></table>'
              '<p>Repositorio: <a href="https://github.com/DanielRB-2005/Proyecto_Arquitectura">github.com/DanielRB-2005/Proyecto_Arquitectura</a></p>'
-             '<p>Herramientas: ModelSim Intel FPGA Edition 2020.1 (simulación y formas de onda; también funciona con Icarus Verilog + GTKWave), Git/GitHub, Vercel y Figma. '
-             '<span class="todo">[COMPLETAR: versión de Python y enlace al diseño en Figma]</span></p></div>')
+             '<p>Herramientas: ModelSim Intel FPGA Edition 2020.1 (simulación y formas de onda; también funciona con Icarus Verilog + GTKWave), Git/GitHub y GitHub Pages.</p></div>')
 
     h.append('<h2 id="objetivo">Objetivo y alcance</h2>'
              '<p>Implementar en Verilog el datapath monociclo MIPS de 32 bits trabajado en clase y demostrar, mediante simulación, '
@@ -422,11 +427,17 @@ def main():
              '<li><b>Archivos generados en el repositorio.</b> La carpeta <code>work/</code>, <code>vsim.wlf</code> y <code>transcript</code> dependen de la máquina. '
              '<i>Solución:</i> se agregaron a <code>.gitignore</code>.</li>'
              '</ul></div>')
-    h.append('<h2 id="conclusiones">Conclusiones individuales</h2><div class="card"><p><span class="todo">[COMPLETAR: una conclusión por integrante, '
-             'escrita por esa persona]</span></p></div>')
+    h.append('<h2 id="conclusiones">Conclusiones individuales</h2>'
+             '<div class="card"><h4>Esther Jacqueline Bernardino Gómez</h4>'
+             '<p>Con este proyecto entendí cómo viajan los datos por el datapath monociclo y cómo la unidad de control activa las señales según el opcode. '
+             'Corrí las pruebas en ModelSim y comprobé que los 22 casos y el programa completo pasaban. Lo que más me costó fue que los testbenches no encontraban '
+             'la carpeta <code>tests</code> porque no estaba simulando desde la raíz del proyecto; al corregirlo entendí mejor cómo se organizan los archivos de una simulación. '
+             'También aprendí a leer las formas de onda y a comparar lo esperado con lo obtenido.</p></div>'
+             '<div class="card"><h4>Daniel</h4><p><span class="todo">[COMPLETAR: conclusión de Daniel, escrita por él]</span></p></div>')
     h.append('<h2 id="ia">Declaración de uso de IA</h2><div class="card">'
              '<p><b>Herramienta:</b> Claude (Anthropic). <b>Propósito:</b> generación inicial de la estructura del repositorio, módulos Verilog, '
              'testbenches, modelo de referencia en Python y plantilla de este reporte.</p>'
+             '<p><b>Conclusiones:</b> la conclusión de Esther Jacqueline Bernardino Gómez fue redactada con apoyo de Claude a partir de lo que ella hizo en el proyecto y revisada por ella.</p>'
              '<p><b>Aportes incorporados:</b> los archivos de <code>src/</code>, <code>tb/</code>, <code>tools/</code>, <code>tests/</code> y la plantilla de <code>docs/</code>.</p>'
              '<p><b>Validación:</b> el equipo compiló y simuló el diseño en ModelSim Intel FPGA Edition 2020.1 (0 errores, 0 advertencias): '
              '<code>tb_cases</code> con 22/22 casos correctos y <code>tb_program</code> con 34/34 comprobaciones correctas, y revisó las formas de onda de los recorridos R, I y J. '

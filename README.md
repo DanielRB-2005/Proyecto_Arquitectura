@@ -4,14 +4,9 @@ Implementación en Verilog del datapath monociclo MIPS con las 13 instrucciones 
 (`add, sub, slt, or, and, addi, slti, andi, ori, sw, lw, beq, j`), testbenches con comprobación
 automática y un reporte técnico web en `docs/index.html`.
 
-**Integrantes:** 
-
-Bernardino Gómez Esther Jacqueline
-
-Ramirez Bautista Daniel
-
+**Integrantes:** _[COMPLETAR]_  
 **Repositorio:** https://github.com/DanielRB-2005/Proyecto_Arquitectura  
-**Reporte web:** https://danielrb-2005.github.io/Proyecto_Arquitectura/ 
+**Reporte web:** https://danielrb-2005.github.io/Proyecto_Arquitectura/
 
 ## Herramientas y dependencias
 
@@ -21,8 +16,7 @@ Ramirez Bautista Daniel
 | Icarus Verilog + GTKWave | alternativa para Linux/macOS (`make test`) | _[COMPLETAR si se usa: `iverilog -V`]_ |
 | Python 3 (solo biblioteca estándar) | generar pruebas y reporte | _[COMPLETAR: `python3 --version`]_ |
 | Git / GitHub | control de versiones y repositorio | GitHub (web) |
-| Vercel | publicación del reporte web (carpeta `docs/`, ver `vercel.json`) | — |
-| Figma | diseño de la página web | _[COMPLETAR: enlace al diseño]_ |
+| GitHub Pages | publicación del reporte web (carpeta `docs/` de la rama `main`) | — |
 
 Instalación de la alternativa en Ubuntu/Debian: `sudo apt install iverilog gtkwave`.
 
@@ -101,6 +95,10 @@ git add -A && git commit -m "Describe lo que hiciste"
 git push -u origin mi-nombre/tarea     # y abrir Pull Request para que otro integrante revise
 ```
 
+## Publicación en GitHub Pages
+
+En el repositorio: **Settings → Pages → Build and deployment**, fuente `Deploy from a branch`, rama `main` y carpeta `/docs`.
+Cada `git push` a `main` vuelve a publicar el reporte.
 
 ## Uso de IA
 
