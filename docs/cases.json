@@ -1,0 +1,826 @@
+{
+ "cases": [
+  {
+   "id": 1,
+   "asm": "add $t2,$t0,$t1",
+   "mnem": "add",
+   "fmt": "R",
+   "pc0": 0,
+   "instr": 17387552,
+   "ctrl": "100100000010",
+   "ctrl_named": {
+    "RegDst": 1,
+    "ALUSrc": 0,
+    "MemtoReg": 0,
+    "RegWrite": 1,
+    "MemRead": 0,
+    "MemWrite": 0,
+    "Branch": 0,
+    "Jump": 0,
+    "ExtOp": 0,
+    "ALUOp": "010"
+   },
+   "regs": {
+    "8": 5,
+    "9": 7
+   },
+   "mem": {},
+   "eregs": {
+    "10": 12
+   },
+   "emem": {},
+   "epc": 4,
+   "note": "Suma 5 + 7 = 12"
+  },
+  {
+   "id": 2,
+   "asm": "sub $t2,$t0,$t1",
+   "mnem": "sub",
+   "fmt": "R",
+   "pc0": 0,
+   "instr": 17387554,
+   "ctrl": "100100000010",
+   "ctrl_named": {
+    "RegDst": 1,
+    "ALUSrc": 0,
+    "MemtoReg": 0,
+    "RegWrite": 1,
+    "MemRead": 0,
+    "MemWrite": 0,
+    "Branch": 0,
+    "Jump": 0,
+    "ExtOp": 0,
+    "ALUOp": "010"
+   },
+   "regs": {
+    "8": 5,
+    "9": 7
+   },
+   "mem": {},
+   "eregs": {
+    "10": 4294967294
+   },
+   "emem": {},
+   "epc": 4,
+   "note": "Resta 5 - 7 = -2 (complemento a 2)"
+  },
+  {
+   "id": 3,
+   "asm": "slt $t2,$t0,$t1",
+   "mnem": "slt",
+   "fmt": "R",
+   "pc0": 0,
+   "instr": 17387562,
+   "ctrl": "100100000010",
+   "ctrl_named": {
+    "RegDst": 1,
+    "ALUSrc": 0,
+    "MemtoReg": 0,
+    "RegWrite": 1,
+    "MemRead": 0,
+    "MemWrite": 0,
+    "Branch": 0,
+    "Jump": 0,
+    "ExtOp": 0,
+    "ALUOp": "010"
+   },
+   "regs": {
+    "8": 4294967293,
+    "9": 2,
+    "10": 99
+   },
+   "mem": {},
+   "eregs": {
+    "10": 1
+   },
+   "emem": {},
+   "epc": 4,
+   "note": "Comparacion verdadera con signo: -3 < 2"
+  },
+  {
+   "id": 4,
+   "asm": "slt $t2,$t0,$t1",
+   "mnem": "slt",
+   "fmt": "R",
+   "pc0": 0,
+   "instr": 17387562,
+   "ctrl": "100100000010",
+   "ctrl_named": {
+    "RegDst": 1,
+    "ALUSrc": 0,
+    "MemtoReg": 0,
+    "RegWrite": 1,
+    "MemRead": 0,
+    "MemWrite": 0,
+    "Branch": 0,
+    "Jump": 0,
+    "ExtOp": 0,
+    "ALUOp": "010"
+   },
+   "regs": {
+    "8": 2,
+    "9": 4294967293,
+    "10": 99
+   },
+   "mem": {},
+   "eregs": {
+    "10": 0
+   },
+   "emem": {},
+   "epc": 4,
+   "note": "Comparacion falsa con signo: 2 < -3 es falso (sin signo seria verdadero)"
+  },
+  {
+   "id": 5,
+   "asm": "or $t2,$t0,$t1",
+   "mnem": "or",
+   "fmt": "R",
+   "pc0": 0,
+   "instr": 17387557,
+   "ctrl": "100100000010",
+   "ctrl_named": {
+    "RegDst": 1,
+    "ALUSrc": 0,
+    "MemtoReg": 0,
+    "RegWrite": 1,
+    "MemRead": 0,
+    "MemWrite": 0,
+    "Branch": 0,
+    "Jump": 0,
+    "ExtOp": 0,
+    "ALUOp": "010"
+   },
+   "regs": {
+    "8": 252645135,
+    "9": 16711935
+   },
+   "mem": {},
+   "eregs": {
+    "10": 268374015
+   },
+   "emem": {},
+   "epc": 4,
+   "note": "OR bit a bit"
+  },
+  {
+   "id": 6,
+   "asm": "and $t2,$t0,$t1",
+   "mnem": "and",
+   "fmt": "R",
+   "pc0": 0,
+   "instr": 17387556,
+   "ctrl": "100100000010",
+   "ctrl_named": {
+    "RegDst": 1,
+    "ALUSrc": 0,
+    "MemtoReg": 0,
+    "RegWrite": 1,
+    "MemRead": 0,
+    "MemWrite": 0,
+    "Branch": 0,
+    "Jump": 0,
+    "ExtOp": 0,
+    "ALUOp": "010"
+   },
+   "regs": {
+    "8": 252645135,
+    "9": 16711935
+   },
+   "mem": {},
+   "eregs": {
+    "10": 983055
+   },
+   "emem": {},
+   "epc": 4,
+   "note": "AND bit a bit"
+  },
+  {
+   "id": 7,
+   "asm": "addi $t0,$t1,-4",
+   "mnem": "addi",
+   "fmt": "I",
+   "pc0": 0,
+   "instr": 556335100,
+   "ctrl": "010100000000",
+   "ctrl_named": {
+    "RegDst": 0,
+    "ALUSrc": 1,
+    "MemtoReg": 0,
+    "RegWrite": 1,
+    "MemRead": 0,
+    "MemWrite": 0,
+    "Branch": 0,
+    "Jump": 0,
+    "ExtOp": 0,
+    "ALUOp": "000"
+   },
+   "regs": {
+    "9": 10
+   },
+   "mem": {},
+   "eregs": {
+    "8": 6
+   },
+   "emem": {},
+   "epc": 4,
+   "note": "Inmediato negativo: 10 + (-4) = 6"
+  },
+  {
+   "id": 8,
+   "asm": "slti $t0,$t1,-1",
+   "mnem": "slti",
+   "fmt": "I",
+   "pc0": 0,
+   "instr": 690552831,
+   "ctrl": "010100000011",
+   "ctrl_named": {
+    "RegDst": 0,
+    "ALUSrc": 1,
+    "MemtoReg": 0,
+    "RegWrite": 1,
+    "MemRead": 0,
+    "MemWrite": 0,
+    "Branch": 0,
+    "Jump": 0,
+    "ExtOp": 0,
+    "ALUOp": "011"
+   },
+   "regs": {
+    "9": 4294967291
+   },
+   "mem": {},
+   "eregs": {
+    "8": 1
+   },
+   "emem": {},
+   "epc": 4,
+   "note": "slti verdadero con inmediato negativo: -5 < -1"
+  },
+  {
+   "id": 9,
+   "asm": "slti $t0,$t1,-1",
+   "mnem": "slti",
+   "fmt": "I",
+   "pc0": 0,
+   "instr": 690552831,
+   "ctrl": "010100000011",
+   "ctrl_named": {
+    "RegDst": 0,
+    "ALUSrc": 1,
+    "MemtoReg": 0,
+    "RegWrite": 1,
+    "MemRead": 0,
+    "MemWrite": 0,
+    "Branch": 0,
+    "Jump": 0,
+    "ExtOp": 0,
+    "ALUOp": "011"
+   },
+   "regs": {
+    "9": 3,
+    "8": 99
+   },
+   "mem": {},
+   "eregs": {
+    "8": 0
+   },
+   "emem": {},
+   "epc": 4,
+   "note": "slti falso: 3 < -1 es falso"
+  },
+  {
+   "id": 10,
+   "asm": "andi $t0,$t1,0x8FF0",
+   "mnem": "andi",
+   "fmt": "I",
+   "pc0": 0,
+   "instr": 824741872,
+   "ctrl": "010100001100",
+   "ctrl_named": {
+    "RegDst": 0,
+    "ALUSrc": 1,
+    "MemtoReg": 0,
+    "RegWrite": 1,
+    "MemRead": 0,
+    "MemWrite": 0,
+    "Branch": 0,
+    "Jump": 0,
+    "ExtOp": 1,
+    "ALUOp": "100"
+   },
+   "regs": {
+    "9": 4294967295
+   },
+   "mem": {},
+   "eregs": {
+    "8": 36848
+   },
+   "emem": {},
+   "epc": 4,
+   "note": "Bit 15 = 1: extension con ceros (con signo daria 0xFFFF8FF0)"
+  },
+  {
+   "id": 11,
+   "asm": "ori $t0,$t1,0x8001",
+   "mnem": "ori",
+   "fmt": "I",
+   "pc0": 0,
+   "instr": 891846657,
+   "ctrl": "010100001101",
+   "ctrl_named": {
+    "RegDst": 0,
+    "ALUSrc": 1,
+    "MemtoReg": 0,
+    "RegWrite": 1,
+    "MemRead": 0,
+    "MemWrite": 0,
+    "Branch": 0,
+    "Jump": 0,
+    "ExtOp": 1,
+    "ALUOp": "101"
+   },
+   "regs": {
+    "9": 268435456
+   },
+   "mem": {},
+   "eregs": {
+    "8": 268468225
+   },
+   "emem": {},
+   "epc": 4,
+   "note": "Bit 15 = 1: extension con ceros (con signo daria 0xFFFF8001)"
+  },
+  {
+   "id": 12,
+   "asm": "sw $t0,8($t1)",
+   "mnem": "sw",
+   "fmt": "I",
+   "pc0": 0,
+   "instr": 2905079816,
+   "ctrl": "010001000000",
+   "ctrl_named": {
+    "RegDst": 0,
+    "ALUSrc": 1,
+    "MemtoReg": 0,
+    "RegWrite": 0,
+    "MemRead": 0,
+    "MemWrite": 1,
+    "Branch": 0,
+    "Jump": 0,
+    "ExtOp": 0,
+    "ALUOp": "000"
+   },
+   "regs": {
+    "8": 3735928559,
+    "9": 16
+   },
+   "mem": {},
+   "eregs": {},
+   "emem": {
+    "24": 3735928559
+   },
+   "epc": 4,
+   "note": "Direccion = 0x10 + 8 = 0x18"
+  },
+  {
+   "id": 13,
+   "asm": "sw $t0,-4($t1)",
+   "mnem": "sw",
+   "fmt": "I",
+   "pc0": 0,
+   "instr": 2905145340,
+   "ctrl": "010001000000",
+   "ctrl_named": {
+    "RegDst": 0,
+    "ALUSrc": 1,
+    "MemtoReg": 0,
+    "RegWrite": 0,
+    "MemRead": 0,
+    "MemWrite": 1,
+    "Branch": 0,
+    "Jump": 0,
+    "ExtOp": 0,
+    "ALUOp": "000"
+   },
+   "regs": {
+    "8": 16909060,
+    "9": 32
+   },
+   "mem": {},
+   "eregs": {},
+   "emem": {
+    "28": 16909060
+   },
+   "epc": 4,
+   "note": "Desplazamiento negativo: 0x20 - 4 = 0x1C"
+  },
+  {
+   "id": 14,
+   "asm": "lw $t0,4($t1)",
+   "mnem": "lw",
+   "fmt": "I",
+   "pc0": 0,
+   "instr": 2368208900,
+   "ctrl": "011110000000",
+   "ctrl_named": {
+    "RegDst": 0,
+    "ALUSrc": 1,
+    "MemtoReg": 1,
+    "RegWrite": 1,
+    "MemRead": 1,
+    "MemWrite": 0,
+    "Branch": 0,
+    "Jump": 0,
+    "ExtOp": 0,
+    "ALUOp": "000"
+   },
+   "regs": {
+    "9": 8
+   },
+   "mem": {
+    "12": 305419896
+   },
+   "eregs": {
+    "8": 305419896
+   },
+   "emem": {},
+   "epc": 4,
+   "note": "Direccion = 8 + 4 = 0x0C"
+  },
+  {
+   "id": 15,
+   "asm": "lw $t0,-8($t1)",
+   "mnem": "lw",
+   "fmt": "I",
+   "pc0": 0,
+   "instr": 2368274424,
+   "ctrl": "011110000000",
+   "ctrl_named": {
+    "RegDst": 0,
+    "ALUSrc": 1,
+    "MemtoReg": 1,
+    "RegWrite": 1,
+    "MemRead": 1,
+    "MemWrite": 0,
+    "Branch": 0,
+    "Jump": 0,
+    "ExtOp": 0,
+    "ALUOp": "000"
+   },
+   "regs": {
+    "9": 32
+   },
+   "mem": {
+    "24": 2864434397
+   },
+   "eregs": {
+    "8": 2864434397
+   },
+   "emem": {},
+   "epc": 4,
+   "note": "Desplazamiento negativo: 0x20 - 8 = 0x18"
+  },
+  {
+   "id": 16,
+   "asm": "beq $t0,$t1,3",
+   "mnem": "beq",
+   "fmt": "I",
+   "pc0": 32,
+   "instr": 285802499,
+   "ctrl": "000000100001",
+   "ctrl_named": {
+    "RegDst": 0,
+    "ALUSrc": 0,
+    "MemtoReg": 0,
+    "RegWrite": 0,
+    "MemRead": 0,
+    "MemWrite": 0,
+    "Branch": 1,
+    "Jump": 0,
+    "ExtOp": 0,
+    "ALUOp": "001"
+   },
+   "regs": {
+    "8": 9,
+    "9": 9
+   },
+   "mem": {},
+   "eregs": {},
+   "emem": {},
+   "epc": 48,
+   "note": "beq tomado: 0x20 + 4 + 4*3 = 0x30"
+  },
+  {
+   "id": 17,
+   "asm": "beq $t0,$t1,3",
+   "mnem": "beq",
+   "fmt": "I",
+   "pc0": 32,
+   "instr": 285802499,
+   "ctrl": "000000100001",
+   "ctrl_named": {
+    "RegDst": 0,
+    "ALUSrc": 0,
+    "MemtoReg": 0,
+    "RegWrite": 0,
+    "MemRead": 0,
+    "MemWrite": 0,
+    "Branch": 1,
+    "Jump": 0,
+    "ExtOp": 0,
+    "ALUOp": "001"
+   },
+   "regs": {
+    "8": 1,
+    "9": 2
+   },
+   "mem": {},
+   "eregs": {},
+   "emem": {},
+   "epc": 36,
+   "note": "beq no tomado: PC + 4"
+  },
+  {
+   "id": 18,
+   "asm": "beq $t0,$t1,-2",
+   "mnem": "beq",
+   "fmt": "I",
+   "pc0": 64,
+   "instr": 285868030,
+   "ctrl": "000000100001",
+   "ctrl_named": {
+    "RegDst": 0,
+    "ALUSrc": 0,
+    "MemtoReg": 0,
+    "RegWrite": 0,
+    "MemRead": 0,
+    "MemWrite": 0,
+    "Branch": 1,
+    "Jump": 0,
+    "ExtOp": 0,
+    "ALUOp": "001"
+   },
+   "regs": {
+    "8": 7,
+    "9": 7
+   },
+   "mem": {},
+   "eregs": {},
+   "emem": {},
+   "epc": 60,
+   "note": "beq tomado hacia atras: 0x40 + 4 - 8 = 0x3C"
+  },
+  {
+   "id": 19,
+   "asm": "j 0x40",
+   "mnem": "j",
+   "fmt": "J",
+   "pc0": 16,
+   "instr": 134217792,
+   "ctrl": "000000010000",
+   "ctrl_named": {
+    "RegDst": 0,
+    "ALUSrc": 0,
+    "MemtoReg": 0,
+    "RegWrite": 0,
+    "MemRead": 0,
+    "MemWrite": 0,
+    "Branch": 0,
+    "Jump": 1,
+    "ExtOp": 0,
+    "ALUOp": "000"
+   },
+   "regs": {},
+   "mem": {},
+   "eregs": {},
+   "emem": {},
+   "epc": 256,
+   "note": "Salto: {PC+4[31:28], indice, 00} = 0x00000100"
+  },
+  {
+   "id": 20,
+   "asm": "j 0x20",
+   "mnem": "j",
+   "fmt": "J",
+   "pc0": 268435464,
+   "instr": 134217760,
+   "ctrl": "000000010000",
+   "ctrl_named": {
+    "RegDst": 0,
+    "ALUSrc": 0,
+    "MemtoReg": 0,
+    "RegWrite": 0,
+    "MemRead": 0,
+    "MemWrite": 0,
+    "Branch": 0,
+    "Jump": 1,
+    "ExtOp": 0,
+    "ALUOp": "000"
+   },
+   "regs": {},
+   "mem": {},
+   "eregs": {},
+   "emem": {},
+   "epc": 268435584,
+   "note": "Salto con bits altos de PC+4 = 0x1: destino 0x10000080"
+  },
+  {
+   "id": 21,
+   "asm": "add $zero,$t0,$t1",
+   "mnem": "add",
+   "fmt": "R",
+   "pc0": 0,
+   "instr": 17367072,
+   "ctrl": "100100000010",
+   "ctrl_named": {
+    "RegDst": 1,
+    "ALUSrc": 0,
+    "MemtoReg": 0,
+    "RegWrite": 1,
+    "MemRead": 0,
+    "MemWrite": 0,
+    "Branch": 0,
+    "Jump": 0,
+    "ExtOp": 0,
+    "ALUOp": "010"
+   },
+   "regs": {
+    "8": 5,
+    "9": 7
+   },
+   "mem": {},
+   "eregs": {
+    "0": 0
+   },
+   "emem": {},
+   "epc": 4,
+   "note": "Escritura en $zero descartada"
+  },
+  {
+   "id": 22,
+   "asm": "addi $zero,$zero,5",
+   "mnem": "addi",
+   "fmt": "I",
+   "pc0": 0,
+   "instr": 536870917,
+   "ctrl": "010100000000",
+   "ctrl_named": {
+    "RegDst": 0,
+    "ALUSrc": 1,
+    "MemtoReg": 0,
+    "RegWrite": 1,
+    "MemRead": 0,
+    "MemWrite": 0,
+    "Branch": 0,
+    "Jump": 0,
+    "ExtOp": 0,
+    "ALUOp": "000"
+   },
+   "regs": {},
+   "mem": {},
+   "eregs": {
+    "0": 0
+   },
+   "emem": {},
+   "epc": 4,
+   "note": "Escritura en $zero descartada (formato I)"
+  }
+ ],
+ "program": [
+  {
+   "pc": 0,
+   "instr": 537395205,
+   "asm": "addi $t0,$zero,5"
+  },
+  {
+   "pc": 4,
+   "instr": 537526269,
+   "asm": "addi $t1,$zero,-3"
+  },
+  {
+   "pc": 8,
+   "instr": 17387552,
+   "asm": "add  $t2,$t0,$t1"
+  },
+  {
+   "pc": 12,
+   "instr": 17389602,
+   "asm": "sub  $t3,$t0,$t1"
+  },
+  {
+   "pc": 16,
+   "instr": 19423274,
+   "asm": "slt  $t4,$t1,$t0"
+  },
+  {
+   "pc": 20,
+   "instr": 17852452,
+   "asm": "and  $t5,$t0,$s0"
+  },
+  {
+   "pc": 24,
+   "instr": 17854501,
+   "asm": "or   $t6,$t0,$s0"
+  },
+  {
+   "pc": 28,
+   "instr": 873431041,
+   "asm": "ori  $t7,$zero,0x8001"
+  },
+  {
+   "pc": 32,
+   "instr": 837943040,
+   "asm": "andi $s1,$t7,0xFF00"
+  },
+  {
+   "pc": 36,
+   "instr": 691142656,
+   "asm": "slti $s2,$t1,0"
+  },
+  {
+   "pc": 40,
+   "instr": 2926247936,
+   "asm": "sw   $t3,0($s3)"
+  },
+  {
+   "pc": 44,
+   "instr": 2389966848,
+   "asm": "lw   $s4,0($s3)"
+  },
+  {
+   "pc": 48,
+   "instr": 2350317632,
+   "asm": "lw   $s7,64($zero)"
+  },
+  {
+   "pc": 52,
+   "instr": 292814849,
+   "asm": "beq  $t3,$s4,salta"
+  },
+  {
+   "pc": 56,
+   "instr": 538247267,
+   "asm": "addi $s5,$zero,99"
+  },
+  {
+   "pc": 60,
+   "instr": 285802497,
+   "asm": "beq  $t0,$t1,nunca"
+  },
+  {
+   "pc": 64,
+   "instr": 134217747,
+   "asm": "j    fin"
+  },
+  {
+   "pc": 68,
+   "instr": 538247245,
+   "asm": "addi $s5,$zero,77"
+  },
+  {
+   "pc": 72,
+   "instr": 538247234,
+   "asm": "addi $s5,$zero,66"
+  },
+  {
+   "pc": 76,
+   "instr": 538312705,
+   "asm": "addi $s6,$zero,1"
+  },
+  {
+   "pc": 80,
+   "instr": 134217748,
+   "asm": "j    alto"
+  }
+ ],
+ "regs_init": {
+  "16": 12,
+  "19": 32
+ },
+ "dmem_init": {
+  "64": 3405705229
+ },
+ "prog_cycles": 24,
+ "prog_final_regs": {
+  "8": 5,
+  "9": 4294967293,
+  "10": 2,
+  "11": 8,
+  "12": 1,
+  "13": 4,
+  "14": 13,
+  "15": 32769,
+  "16": 12,
+  "17": 32768,
+  "18": 1,
+  "19": 32,
+  "20": 8,
+  "22": 1,
+  "23": 3405705229
+ },
+ "prog_final_pc": 80,
+ "prog_final_mem": {
+  "64": 3405705229,
+  "32": 8
+ }
+}

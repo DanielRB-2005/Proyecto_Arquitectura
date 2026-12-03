@@ -1,0 +1,58 @@
+Reading pref.tcl
+
+# 2020.1
+
+# vsim -c -voptargs="+acc" work.tb_program -do "run -all; quit -f" 
+# Start time: 14:35:31 on Nov 24,2026
+# Loading work.tb_program
+# Loading work.mips_single
+# Loading work.mux2
+# Loading work.pc_reg
+# Loading work.imem
+# Loading work.control_unit
+# Loading work.regfile
+# Loading work.ext
+# Loading work.alu_control
+# Loading work.alu
+# Loading work.dmem
+# run -all
+# PRG|reg|0|00000000|00000000|OK
+# PRG|reg|1|00000000|00000000|OK
+# PRG|reg|2|00000000|00000000|OK
+# PRG|reg|3|00000000|00000000|OK
+# PRG|reg|4|00000000|00000000|OK
+# PRG|reg|5|00000000|00000000|OK
+# PRG|reg|6|00000000|00000000|OK
+# PRG|reg|7|00000000|00000000|OK
+# PRG|reg|8|00000005|00000005|OK
+# PRG|reg|9|fffffffd|fffffffd|OK
+# PRG|reg|10|00000002|00000002|OK
+# PRG|reg|11|00000008|00000008|OK
+# PRG|reg|12|00000001|00000001|OK
+# PRG|reg|13|00000004|00000004|OK
+# PRG|reg|14|0000000d|0000000d|OK
+# PRG|reg|15|00008001|00008001|OK
+# PRG|reg|16|0000000c|0000000c|OK
+# PRG|reg|17|00008000|00008000|OK
+# PRG|reg|18|00000001|00000001|OK
+# PRG|reg|19|00000020|00000020|OK
+# PRG|reg|20|00000008|00000008|OK
+# PRG|reg|21|00000000|00000000|OK
+# PRG|reg|22|00000001|00000001|OK
+# PRG|reg|23|cafef00d|cafef00d|OK
+# PRG|reg|24|00000000|00000000|OK
+# PRG|reg|25|00000000|00000000|OK
+# PRG|reg|26|00000000|00000000|OK
+# PRG|reg|27|00000000|00000000|OK
+# PRG|reg|28|00000000|00000000|OK
+# PRG|reg|29|00000000|00000000|OK
+# PRG|reg|30|00000000|00000000|OK
+# PRG|reg|31|00000000|00000000|OK
+# PRG|mem|32|00000008|00000008|OK
+# PRG|pc|0|00000050|00000050|OK
+# PRGSUMMARY|34|0
+# RESULTADO: PROGRAMA COMPLETO CORRECTO (34 comprobaciones)
+# ** Note: $finish    : tb/tb_program.v(81)
+#    Time: 242 ns  Iteration: 0  Instance: /tb_program
+# End time: 14:35:31 on Nov 24,2026, Elapsed time: 0:00:00
+# Errors: 0, Warnings: 0

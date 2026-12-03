@@ -1,0 +1,21 @@
+Model Technology ModelSim - Intel FPGA Edition vlog 2020.1 Compiler 2020.02 Feb 28 2020
+Start time: 14:35:28 on Nov 24,2026
+vlog "+incdir+." src\alu.v src\alu_control.v src\control_unit.v src\regfile.v src\pc_reg.v src\imem.v src\dmem.v src\mux2.v src\ext.v src\mips_single.v tb\tb_cases.v tb\tb_program.v 
+-- Compiling module alu
+-- Compiling module alu_control
+-- Compiling module control_unit
+-- Compiling module regfile
+-- Compiling module pc_reg
+-- Compiling module imem
+-- Compiling module dmem
+-- Compiling module mux2
+-- Compiling module ext
+-- Compiling module mips_single
+-- Compiling module tb_cases
+-- Compiling module tb_program
+
+Top level modules:
+	tb_cases
+	tb_program
+End time: 14:35:29 on Nov 24,2026, Elapsed time: 0:00:01
+Errors: 0, Warnings: 0
