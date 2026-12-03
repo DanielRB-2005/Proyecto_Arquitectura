@@ -1,247 +1,244 @@
-
-<!-- PEDIRLE A LA IA QUE ARREGLE LA INTERFAZ QUE ESTA HORRIBLE -->
-<!-- CAMBIAR COLORES QUE ME QUEMAN LOS OJOS -->
-
-
-<!doctype html>
-<html lang="es">
-<head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Datapath monociclo MIPS 32 bits</title>
-<style>
-  :root{--bg:#fff;--fg:#1a1a1a;--mut:#555;--line:#d0d0d0;--acc:#0b5cab;--card:#f4f6f8}
-  @media (prefers-color-scheme:dark){:root{--bg:#14161a;--fg:#e8e8e8;--mut:#a6a6a6;--line:#363a42;--acc:#6db1ff;--card:#1c1f25}}
-  *{box-sizing:border-box}
-  body{margin:0;background:var(--bg);color:var(--fg);font:16px/1.55 system-ui,Segoe UI,sans-serif}
-  header{background:var(--card);border-bottom:1px solid var(--line);padding:2rem 0 1.2rem}
-  .wrap{max-width:1100px;margin:0 auto;padding:0 16px}
-  h1{margin:0 0 .3rem;font-size:1.8rem}
-  h2{margin:2.2rem 0 .6rem;font-size:1.35rem;border-bottom:2px solid var(--acc);padding-bottom:.2rem}
-  nav{display:flex;flex-wrap:wrap;gap:.3rem 1rem;margin-top:.8rem;font-size:.9rem}
-  a{color:var(--acc)} .mut{color:var(--mut)}
-  .scroll{overflow-x:auto;margin:.6rem 0}
-  table{border-collapse:collapse;width:100%;font-size:.85rem}
-  th,td{border:1px solid var(--line);padding:.35rem .5rem;text-align:left;vertical-align:top}
-  th{background:var(--card)}
-  code{font-family:ui-monospace,Consolas,monospace;font-size:.85em}
-  .todo{background:#fff3b0;color:#4a3b00;padding:0 .3rem;border-radius:3px}
-  .card{background:var(--card);border:1px solid var(--line);border-radius:8px;padding:.7rem 1rem;margin:.8rem 0}
-  img{max-width:100%;height:auto;border:1px solid var(--line);border-radius:4px}
-</style>
-</head>
-<body>
-<header><div class="wrap">
-  <h1>Simulación y análisis del datapath monociclo MIPS de 32 bits</h1>
-  <div class="mut">Arquitectura de Computadoras · Informática · 2026B · Proyecto final</div>
-  <nav>
-    <a href="#integrantes">Integrantes</a><a href="#objetivo">Objetivo</a><a href="#diagrama">Diagrama</a>
-    <a href="#modulos">Módulos</a><a href="#controles">Controles</a><a href="#instrucciones">Instrucciones</a>
-    <a href="#memorias">Memorias</a><a href="#pruebas">Pruebas</a><a href="#ondas">Formas de onda</a>
-    <a href="#problemas">Problemas</a><a href="#conclusiones">Conclusiones</a><a href="#ia">Uso de IA</a>
-    <a href="#referencias">Referencias</a>
-  </nav>
-</div></header>
-
-<main class="wrap">
-
-<h2 id="integrantes">Integrantes y repositorio</h2>
-<div class="card">
-  <p><b>Integrantes:</b></p>
-  <ul>
-    <li>Daniel Ramirez Bautista</li>
-    <li>Esther Jaqueline <span class="todo">[COMPLETAR: apellidos]</span></li>
-  </ul>
-  <p>Repositorio: <a href="https://github.com/DanielRB-2005/Proyecto_Arquitectura">https://github.com/DanielRB-2005/Proyecto_Arquitectura</a></p>
-  <p>Reporte web: <a href="https://danielrb-2005.github.io/Proyecto_Arquitectura/">https://danielrb-2005.github.io/Proyecto_Arquitectura/</a></p>
-  <p>Herramientas: ModelSim Intel FPGA Edition 2020.1 (vlog 2020.02) para compilar, simular y ver formas de onda; Python 3 (solo biblioteca estándar) para generar pruebas y reporte <span class="todo">[COMPLETAR: salida de python --version]</span>; Git y GitHub para el control de versiones.</p>
-</div>
-
-<h2 id="objetivo">Objetivo y alcance</h2>
-<p>Implementar en Verilog el datapath monociclo MIPS de 32 bits trabajado en clase y demostrar, mediante simulación, la ejecución de las 13 instrucciones obligatorias (add, sub, slt, or, and, addi, slti, andi, ori, sw, lw, beq, j), el recorrido de los datos y las señales de control. Cada instrucción se valida por separado: se prepara el estado inicial, se aplica la instrucción codificada, se da un ciclo de reloj y se compara el estado resultante con el esperado.</p>
-
-<h2 id="diagrama">Diagrama de la implementación</h2>
-<pre class="mermaid">
-flowchart LR
-  PC["pc_reg<br>PC 32 bits"] -->|"pc 32"| IM["imem<br>256 x 32"]
-  PC -->|"pc 32"| P4["PC + 4"]
-  IM -->|"instr 32"| CU["control_unit<br>op [31:26]"]
-  IM -->|"rs, rt 5+5"| RF["regfile<br>32 x 32"]
-  IM -->|"imm 16"| EX["ext<br>16 a 32"]
-  IM -->|"funct 6"| AC["alu_control"]
-  CU -->|"ALUOp 3"| AC
-  CU -.->|"RegDst, RegWrite"| RF
-  CU -.->|"ExtOp"| EX
-  RF -->|"rd1 32"| AL["alu<br>32 bits"]
-  RF -->|"rd2 32"| M1{"mux ALUSrc"}
-  EX -->|"imm_ext 32"| M1
-  M1 -->|"alu_b 32"| AL
-  AC -->|"ALUctl 4"| AL
-  AL -->|"alu_y 32 / zero"| DM["dmem<br>256 x 32"]
-  RF -->|"rd2 = dato a escribir"| DM
-  CU -.->|"MemRead, MemWrite"| DM
-  AL --> M2{"mux MemtoReg"}
-  DM -->|"mem_rd 32"| M2
-  M2 -->|"wr_data 32"| RF
-  P4 --> M3{"mux Branch/Jump<br>siguiente PC"}
-  EX -->|"br_target = PC+4 + imm*4"| M3
-  CU -.->|"Branch AND zero, Jump"| M3
-  M3 -->|"next_pc 32"| PC
-</pre>
-<p class="mut">Línea continua: datos. Línea punteada: señales de control. Bus de controles de 12 bits: {RegDst, ALUSrc, MemtoReg, RegWrite, MemRead, MemWrite, Branch, Jump, ExtOp, ALUOp[2:0]}. Destino de j = {PC+4[31:28], índice[25:0], 00}.</p>
-
-<h2 id="modulos">Módulos</h2>
-<div class="scroll"><table>
-<tr><th>Módulo</th><th>Función</th></tr>
-<tr><td><code>pc_reg</code></td><td>Registro del contador de programa (32 bits), se actualiza en el flanco de subida.</td></tr>
-<tr><td><code>imem</code></td><td>Memoria de instrucciones 256×32, lectura combinacional, índice = PC/4.</td></tr>
-<tr><td><code>regfile</code></td><td>32 registros de 32 bits, 2 lecturas combinacionales y 1 escritura síncrona. $zero vale 0 y descarta escrituras.</td></tr>
-<tr><td><code>alu</code></td><td>AND, OR, suma, resta y slt con signo; salida zero.</td></tr>
-<tr><td><code>alu_control</code></td><td>Convierte ALUOp y funct en la operación de 4 bits de la ALU.</td></tr>
-<tr><td><code>control_unit</code></td><td>Decodifica el opcode y genera los 12 bits de control.</td></tr>
-<tr><td><code>dmem</code></td><td>Memoria de datos 256×32, lectura con MemRead, escritura síncrona con MemWrite.</td></tr>
-<tr><td><code>ext</code></td><td>Extiende 16 a 32 bits: con signo (ExtOp=0) o con ceros (ExtOp=1).</td></tr>
-<tr><td><code>mux2</code></td><td>Multiplexor 2 a 1 parametrizable (RegDst, ALUSrc, MemtoReg, siguiente PC).</td></tr>
-<tr><td><code>mips_single</code></td><td>Módulo superior: conecta todo y calcula el siguiente PC (PC+4, beq, j).</td></tr>
+<!doctype html><html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Datapath monociclo MIPS 32 bits</title><style>
+:root{--bg:#f4f6fb;--fg:#172033;--mut:#5b6478;--line:#dde3ee;--acc:#3b5bdb;--acc2:#0ca678;--ok:#0b7a4b;--bad:#c92a2a;--pend:#946200;--card:#ffffff;--soft:#eef2fb;--shadow:0 1px 2px rgba(23,32,51,.06),0 6px 20px rgba(23,32,51,.06)}
+@media (prefers-color-scheme:dark){:root{--bg:#0e1118;--fg:#e7eaf2;--mut:#9aa3b8;--line:#2a3142;--acc:#8aa4ff;--acc2:#4fd1a5;--ok:#6fd58b;--bad:#ff8a80;--pend:#e6b95a;--card:#171b25;--soft:#1d2230;--shadow:0 1px 2px rgba(0,0,0,.4),0 6px 20px rgba(0,0,0,.35)}}
+*{box-sizing:border-box}html{scroll-behavior:smooth;scroll-padding-top:4rem}
+body{margin:0;background:var(--bg);color:var(--fg);font:16px/1.65 Inter,system-ui,-apple-system,"Segoe UI",sans-serif}
+.wrap{max-width:1120px;margin:0 auto;padding:0 1.3rem}
+header{background:linear-gradient(135deg,#1b2a6b 0%,#3b5bdb 55%,#0ca678 130%);color:#fff;padding:3.2rem 0 2.6rem}
+header .wrap{padding:0 1.3rem}
+.kicker{display:inline-block;font-size:.78rem;letter-spacing:.12em;text-transform:uppercase;background:rgba(255,255,255,.16);padding:.25rem .7rem;border-radius:999px;margin-bottom:1rem}
+h1{margin:0 0 .6rem;font-size:clamp(1.7rem,4vw,2.5rem);line-height:1.2;letter-spacing:-.01em}
+.sub{opacity:.88;max-width:62ch;margin:0 0 1.4rem}
+.stats{display:flex;flex-wrap:wrap;gap:.7rem}
+.stat{background:rgba(255,255,255,.14);border:1px solid rgba(255,255,255,.22);border-radius:12px;padding:.6rem 1rem;min-width:8.5rem}
+.stat b{display:block;font-size:1.5rem;line-height:1.2}.stat span{font-size:.78rem;opacity:.85}
+nav.top{position:sticky;top:0;z-index:20;background:color-mix(in srgb,var(--card) 88%,transparent);backdrop-filter:blur(10px);border-bottom:1px solid var(--line)}
+nav.top .wrap{display:flex;gap:.2rem;overflow-x:auto;white-space:nowrap;padding-top:.45rem;padding-bottom:.45rem}
+nav.top a{color:var(--mut);text-decoration:none;font-size:.88rem;padding:.35rem .75rem;border-radius:999px}
+nav.top a:hover{background:var(--soft);color:var(--acc)}
+main{padding-bottom:2rem}
+h2{margin:3rem 0 1rem;font-size:1.45rem;letter-spacing:-.01em;padding-left:.8rem;border-left:5px solid var(--acc);line-height:1.25}
+h3{margin:1.8rem 0 .5rem;font-size:1.1rem;color:var(--acc)}h4{margin:.1rem 0 .5rem;font-size:1.02rem}
+p,li{max-width:80ch}.mut{color:var(--mut)}a{color:var(--acc)}
+table{border-collapse:separate;border-spacing:0;width:100%;font-size:.85rem;background:var(--card);border:1px solid var(--line);border-radius:12px;overflow:hidden}
+th,td{padding:.5rem .65rem;text-align:left;vertical-align:top;border-bottom:1px solid var(--line)}
+tr:last-child td{border-bottom:0}th{background:var(--soft);font-weight:650;white-space:nowrap}
+tbody tr:nth-child(even) td,table tr:nth-child(even) td{background:color-mix(in srgb,var(--soft) 45%,transparent)}
+.scroll{overflow-x:auto;margin:.8rem 0;border-radius:12px;box-shadow:var(--shadow)}.scroll table{border:0}
+code,.mono{font-family:ui-monospace,"Cascadia Code",Consolas,monospace;font-size:.82rem}
+code{background:var(--soft);padding:.08rem .38rem;border-radius:6px}
+.b{display:inline-block;padding:.08rem .6rem;border-radius:999px;font-size:.74rem;font-weight:650;border:1px solid currentColor}
+.ok{color:var(--ok)}.bad{color:var(--bad)}.pend{color:var(--pend)}
+.todo{background:#fff1a8;color:#4a3b00;padding:.05rem .35rem;border-radius:5px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:1rem 1.2rem;margin:1rem 0;box-shadow:var(--shadow)}
+.card p:first-child{margin-top:0}.card p:last-child{margin-bottom:0}
+.card img{margin-top:.6rem;box-shadow:var(--shadow)}
+svg{width:100%;height:auto;background:var(--card);border:1px solid var(--line);border-radius:14px;box-shadow:var(--shadow)}
+svg .blk{fill:var(--soft);stroke:var(--fg);stroke-width:1.4}svg .mux{fill:var(--soft);stroke:var(--fg);stroke-width:1.4}
+svg .ctrlb{fill:none;stroke:var(--acc);stroke-width:1.6}svg .w{fill:none;stroke:var(--fg);stroke-width:1.4}
+svg .ctl{fill:none;stroke:var(--acc);stroke-width:1.1;stroke-dasharray:5 4}svg .t{fill:var(--fg);font-weight:600}
+svg .s{fill:var(--mut)}svg .c{fill:var(--acc)}svg marker path{fill:var(--fg)}
+ul{padding-left:1.2rem}li{margin:.3rem 0}
+footer{margin:3rem 0 2rem;color:var(--mut);font-size:.85rem;text-align:center}
+@media (max-width:640px){header{padding:2.2rem 0 1.8rem}.stat{min-width:7rem}}
+</style></head><body>
+<header><div class="wrap"><span class="kicker">Arquitectura de Computadoras · Informática · 2026B</span><h1>Simulación y análisis del datapath monociclo MIPS de 32 bits</h1><p class="sub">Implementación en Verilog, validación por simulación en ModelSim y recorrido de datos y señales de control de las 13 instrucciones obligatorias.</p><div class="stats"><div class="stat"><b>13</b><span>instrucciones MIPS</span></div><div class="stat"><b>22/22</b><span>casos de prueba correctos</span></div><div class="stat"><b>34/34</b><span>comprobaciones del programa</span></div><div class="stat"><b>R · I · J</b><span>tres formatos recorridos</span></div></div></div></header><nav class="top"><div class="wrap"><a href="#integrantes">Integrantes</a><a href="#objetivo">Objetivo</a><a href="#diagrama">Diagrama</a><a href="#modulos">Módulos y controles</a><a href="#instrucciones">Instrucciones</a><a href="#memorias">Memorias</a><a href="#pruebas">Pruebas</a><a href="#problemas">Problemas</a><a href="#conclusiones">Conclusiones</a><a href="#ia">Uso de IA</a><a href="#referencias">Referencias</a></div></nav><main class="wrap">
+<h2 id="integrantes">Integrantes y repositorio</h2><div class="card"><table><tr><th>Integrante</th><th>Aportaciones</th></tr><tr><td>Esther Jacqueline Bernardino Gómez</td><td>Ejecutó <code>tb_cases</code> y <code>tb_program</code> en ModelSim en su equipo, resolvió el error de rutas de los testbenches (<code>tests/</code>), subió al repositorio el proyecto completo y la mejora de diseño del reporte, y redactó su conclusión individual.</td></tr><tr><td>Daniel (GitHub: DanielRB-2005)</td><td>Creó el repositorio y la primera versión de la página en GitHub Pages, ejecutó la primera simulación completa en ModelSim (24/nov/2026: 0 errores, 22/22 casos, 34/34 comprobaciones) y preparó <code>run_modelsim.bat</code> y <code>waves.do</code>.</td></tr></table><p>Repositorio: <a href="https://github.com/DanielRB-2005/Proyecto_Arquitectura">github.com/DanielRB-2005/Proyecto_Arquitectura</a></p><p>Herramientas: ModelSim Intel FPGA Edition 2020.1 (simulación y formas de onda; también funciona con Icarus Verilog + GTKWave), Git/GitHub y GitHub Pages.</p></div>
+<h2 id="objetivo">Objetivo y alcance</h2><p>Implementar en Verilog el datapath monociclo MIPS de 32 bits trabajado en clase y demostrar, mediante simulación, la ejecución de las 13 instrucciones obligatorias (add, sub, slt, or, and, addi, slti, andi, ori, sw, lw, beq, j), el recorrido de los datos y las señales de control. Cada instrucción se valida por separado: se prepara el estado inicial, se aplica la instrucción codificada, se da un ciclo de reloj y se compara el estado resultante con el esperado.</p>
+<h2 id="diagrama">Diagrama de la implementación</h2><svg viewBox="0 0 1000 560" role="img" aria-label="Diagrama del datapath monociclo MIPS" xmlns="http://www.w3.org/2000/svg" font-family="system-ui,sans-serif" font-size="12">
+<defs><marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 0L10 5L0 10z" fill="#1f2937"/></marker></defs>
+<rect x="20" y="300" width="44" height="70" rx="6" class="blk"/>
+<text x="42.0" y="331.0" text-anchor="middle" class="t">PC</text>
+<text x="42.0" y="347.0" text-anchor="middle" class="s">32</text>
+<rect x="110" y="290" width="110" height="90" rx="6" class="blk"/>
+<text x="165.0" y="331.0" text-anchor="middle" class="t">imem</text>
+<text x="165.0" y="347.0" text-anchor="middle" class="s">256×32</text>
+<rect x="80" y="440" width="70" height="36" rx="6" class="blk"/>
+<text x="115.0" y="462.0" text-anchor="middle" class="t">PC + 4</text>
+<rect x="340" y="270" width="130" height="140" rx="6" class="blk"/>
+<text x="405.0" y="336.0" text-anchor="middle" class="t">regfile</text>
+<text x="405.0" y="352.0" text-anchor="middle" class="s">32 × 32</text>
+<rect x="290" y="450" width="110" height="44" rx="6" class="blk"/>
+<text x="345.0" y="468.0" text-anchor="middle" class="t">ext</text>
+<text x="345.0" y="484.0" text-anchor="middle" class="s">16 → 32</text>
+<rect x="520" y="330" width="26" height="60" rx="6" class="mux"/>
+<text x="533.0" y="364.0" text-anchor="middle" class="t"></text>
+<rect x="610" y="270" width="70" height="130" rx="6" class="blk"/>
+<text x="645.0" y="339.0" text-anchor="middle" class="t">ALU</text>
+<rect x="520" y="450" width="110" height="44" rx="6" class="blk"/>
+<text x="575.0" y="476.0" text-anchor="middle" class="t">alu_control</text>
+<rect x="740" y="290" width="110" height="100" rx="6" class="blk"/>
+<text x="795.0" y="336.0" text-anchor="middle" class="t">dmem</text>
+<text x="795.0" y="352.0" text-anchor="middle" class="s">256×32</text>
+<rect x="890" y="320" width="26" height="60" rx="6" class="mux"/>
+<text x="903.0" y="354.0" text-anchor="middle" class="t"></text>
+<rect x="280" y="380" width="26" height="60" rx="6" class="mux"/>
+<text x="293.0" y="414.0" text-anchor="middle" class="t"></text>
+<rect x="90" y="110" width="420" height="70" rx="6" class="blk"/>
+<text x="300.0" y="149.0" text-anchor="middle" class="t"></text>
+<text x="300" y="127" text-anchor="middle" class="t">Lógica de siguiente PC</text>
+<text x="300" y="145" text-anchor="middle" class="s">pc_plus4 ·  br_target = PC+4 + (imm_ext&lt;&lt;2)</text>
+<text x="300" y="161" text-anchor="middle" class="s">jmp_target = {PC+4[31:28], j_idx[25:0], 00}</text>
+<text x="300" y="175" text-anchor="middle" class="s">pc_src = Branch · zero ;  mux Jump</text>
+<ellipse cx="620" cy="75" rx="120" ry="36" class="ctrlb"/>
+<text x="620" y="72" text-anchor="middle" class="t">control_unit</text>
+<text x="620" y="90" text-anchor="middle" class="s">op[31:26] → controles</text>
+<path d="M64 335 L110 335" class="w" marker-end="url(#a)"/>
+<text x="87" y="327" text-anchor="middle" class="s">32</text>
+<path d="M84 335 L84 440" class="w"/>
+<circle cx="84" cy="335" r="3" fill="#1f2937"/>
+<path d="M220 335 L330 335" class="w"/>
+<text x="268" y="327" text-anchor="middle" class="s">instr[31:0]</text>
+<path d="M260 335 L260 300 L340 300" class="w" marker-end="url(#a)"/>
+<text x="300" y="294" text-anchor="middle" class="s">rs [25:21]</text>
+<path d="M260 335 L260 355 L340 355" class="w" marker-end="url(#a)"/>
+<text x="300" y="350" text-anchor="middle" class="s">rt [20:16]</text>
+<path d="M260 335 L260 395 L280 395" class="w" marker-end="url(#a)"/>
+<path d="M250 335 L250 425 L280 425" class="w" marker-end="url(#a)"/>
+<text x="215" y="425" text-anchor="end" class="s">rd [15:11]</text>
+<path d="M306 410 L322 410 L322 390 L340 390" class="w" marker-end="url(#a)"/>
+<text x="318" y="440" text-anchor="middle" class="c">RegDst</text>
+<text x="333" y="382" text-anchor="end" class="s">wa</text>
+<path d="M240 335 L240 472 L290 472" class="w" marker-end="url(#a)"/>
+<text x="210" y="485" text-anchor="middle" class="s">imm [15:0]</text>
+<path d="M400 472 L500 472 L500 380 L520 380" class="w" marker-end="url(#a)"/>
+<text x="455" y="466" text-anchor="middle" class="s">imm_ext 32</text>
+<path d="M470 300 L610 300" class="w" marker-end="url(#a)"/>
+<text x="540" y="293" text-anchor="middle" class="s">rd1 (32)</text>
+<path d="M470 355 L520 355" class="w" marker-end="url(#a)"/>
+<text x="497" y="349" text-anchor="middle" class="s">rd2</text>
+<path d="M546 360 L610 360" class="w" marker-end="url(#a)"/>
+<text x="578" y="353" text-anchor="middle" class="s">alu_b</text>
+<text x="533" y="322" text-anchor="middle" class="c">ALUSrc</text>
+<path d="M520 472 L500 472" class="w"/>
+<path d="M240 482 L240 500 L570 500 L570 494" class="w" marker-end="url(#a)"/>
+<text x="400" y="514" text-anchor="middle" class="s">funct [5:0]</text>
+<path d="M575 450 L645 450 L645 400" class="w" marker-end="url(#a)"/>
+<text x="625" y="444" text-anchor="middle" class="s">ALUctl (4)</text>
+<path d="M680 335 L740 335" class="w" marker-end="url(#a)"/>
+<text x="710" y="328" text-anchor="middle" class="s">alu_y</text>
+<path d="M470 360 L500 360 L500 420 L740 420 L740 380" class="w"/>
+<text x="800" y="438" text-anchor="middle" class="s">rd2 → dmem.wd</text>
+<path d="M850 345 L890 345" class="w" marker-end="url(#a)"/>
+<text x="870" y="338" text-anchor="middle" class="s">mem_rd</text>
+<path d="M700 335 L700 270 L880 270 L880 330 L890 330" class="w" marker-end="url(#a)"/>
+<circle cx="700" cy="335" r="3" fill="#1f2937"/>
+<path d="M916 350 L940 350 L940 530 L320 530 L320 400 L340 400" class="w" marker-end="url(#a)"/>
+<text x="630" y="543" text-anchor="middle" class="s">wr_data (MemtoReg) → regfile.wd</text>
+<text x="903" y="396" text-anchor="middle" class="c">MemtoReg</text>
+<path d="M90 145 L10 145 L10 335 L20 335" class="w" marker-end="url(#a)"/>
+<text x="50" y="138" text-anchor="middle" class="s">next_pc</text>
+<path d="M100 440 L100 190" class="w"/>
+<path d="M100 195 L100 180" class="w" marker-end="url(#a)"/>
+<text x="118" y="432" text-anchor="start" class="s">pc_plus4</text>
+<path d="M660 400 L660 430 L490 430 L490 180" class="ctl"/>
+<text x="672" y="414" text-anchor="start" class="c">zero</text>
+<path d="M620 111 L540 330" class="ctl"/>
+<path d="M620 111 L900 320" class="ctl"/>
+<path d="M620 111 L293 380" class="ctl"/>
+<path d="M620 111 L410 270" class="ctl"/>
+<path d="M620 111 L350 450" class="ctl"/>
+<path d="M620 111 L745 290" class="ctl"/>
+<path d="M620 111 L570 450" class="ctl"/>
+<path d="M620 111 L440 180" class="ctl"/>
+<text x="760" y="40" text-anchor="start" class="c">ctrl_bus[11:0] = {RegDst, ALUSrc,</text>
+<text x="760" y="56" text-anchor="start" class="c">MemtoReg, RegWrite, MemRead,</text>
+<text x="760" y="72" text-anchor="start" class="c">MemWrite, Branch, Jump, ExtOp,</text>
+<text x="760" y="88" text-anchor="start" class="c">ALUOp[2:0]}</text>
+<line x1="30" y1="40" x2="70" y2="40" class="w"/><text x="78" y="44" class="s" text-anchor="start">datos / direcciones</text><line x1="30" y1="56" x2="70" y2="56" class="ctl"/><text x="78" y="60" class="s" text-anchor="start">señales de control</text>
+</svg><p class="mut">Anchos: PC, buses de datos y direcciones de 32 bits; campos rs/rt/rd de 5 bits; inmediato de 16 bits; índice de salto de 26 bits; control de ALU de 4 bits; ALUOp de 3 bits; bus de controles de 12 bits. Los nombres de señales coinciden con <code>src/mips_single.v</code>.</p>
+<h2 id="modulos">Módulos y señales de control</h2><div class="scroll"><table><tr><th>Módulo</th><th>Archivo</th><th>Función</th></tr>
+<tr><td><code>pc_reg</code></td><td><code>src/pc_reg.v</code></td><td>Registro del contador de programa (32 bits); se actualiza en el flanco de subida con next_pc.</td></tr>
+<tr><td><code>imem</code></td><td><code>src/imem.v</code></td><td>Memoria de instrucciones 256×32, lectura combinacional, índice = PC/4.</td></tr>
+<tr><td><code>regfile</code></td><td><code>src/regfile.v</code></td><td>32 registros de 32 bits, 2 lecturas combinacionales, 1 escritura síncrona; $zero vale 0 y descarta escrituras.</td></tr>
+<tr><td><code>alu</code></td><td><code>src/alu.v</code></td><td>AND, OR, suma, resta y slt con signo; salida zero.</td></tr>
+<tr><td><code>alu_control</code></td><td><code>src/alu_control.v</code></td><td>Traduce ALUOp y funct a la operación de 4 bits de la ALU.</td></tr>
+<tr><td><code>control_unit</code></td><td><code>src/control_unit.v</code></td><td>Decodifica el opcode y genera los 12 bits de control.</td></tr>
+<tr><td><code>dmem</code></td><td><code>src/dmem.v</code></td><td>Memoria de datos 256×32, lectura con MemRead, escritura síncrona con MemWrite.</td></tr>
+<tr><td><code>ext</code></td><td><code>src/ext.v</code></td><td>Extiende 16→32 bits: con signo (ExtOp=0) o con ceros (ExtOp=1).</td></tr>
+<tr><td><code>mux2</code></td><td><code>src/mux2.v</code></td><td>Multiplexor 2:1 parametrizable (RegDst, ALUSrc, MemtoReg, selección de PC).</td></tr>
+<tr><td><code>mips_single</code></td><td><code>src/mips_single.v</code></td><td>Módulo superior: conecta todo y calcula el siguiente PC (PC+4, beq, j).</td></tr>
 </table></div>
-
-<h2 id="controles">Opcode, funct, controles y camino por instrucción</h2>
-<div class="scroll"><table>
-<tr><th>Instrucción</th><th>Opcode</th><th>RegDst</th><th>ALUSrc</th><th>MemtoReg</th><th>RegWrite</th><th>MemRead</th><th>MemWrite</th><th>Branch</th><th>Jump</th><th>ExtOp</th><th>ALUOp</th><th>Camino</th></tr>
-<tr><td>add, sub, slt, or, and</td><td>000000</td><td>1</td><td>0</td><td>0</td><td>1</td><td>0</td><td>0</td><td>0</td><td>0</td><td>0</td><td>010</td><td>imem → regfile (rs, rt) → ALU → regfile (rd)</td></tr>
-<tr><td>addi</td><td>001000</td><td>0</td><td>1</td><td>0</td><td>1</td><td>0</td><td>0</td><td>0</td><td>0</td><td>0</td><td>000</td><td>regfile (rs) + ext signo → ALU suma → regfile (rt)</td></tr>
-<tr><td>slti</td><td>001010</td><td>0</td><td>1</td><td>0</td><td>1</td><td>0</td><td>0</td><td>0</td><td>0</td><td>0</td><td>011</td><td>regfile (rs) + ext signo → ALU slt → regfile (rt)</td></tr>
-<tr><td>andi</td><td>001100</td><td>0</td><td>1</td><td>0</td><td>1</td><td>0</td><td>0</td><td>0</td><td>0</td><td>1</td><td>100</td><td>regfile (rs) + ext ceros → ALU and → regfile (rt)</td></tr>
-<tr><td>ori</td><td>001101</td><td>0</td><td>1</td><td>0</td><td>1</td><td>0</td><td>0</td><td>0</td><td>0</td><td>1</td><td>101</td><td>regfile (rs) + ext ceros → ALU or → regfile (rt)</td></tr>
-<tr><td>lw</td><td>100011</td><td>0</td><td>1</td><td>1</td><td>1</td><td>1</td><td>0</td><td>0</td><td>0</td><td>0</td><td>000</td><td>regfile (rs) + ext signo → ALU suma → dmem lee → regfile (rt)</td></tr>
-<tr><td>sw</td><td>101011</td><td>0</td><td>1</td><td>0</td><td>0</td><td>0</td><td>1</td><td>0</td><td>0</td><td>0</td><td>000</td><td>regfile (rs, rt) + ext signo → ALU suma → dmem escribe rt</td></tr>
-<tr><td>beq</td><td>000100</td><td>0</td><td>0</td><td>0</td><td>0</td><td>0</td><td>0</td><td>1</td><td>0</td><td>0</td><td>001</td><td>regfile (rs, rt) → ALU resta, zero → selección de PC</td></tr>
-<tr><td>j</td><td>000010</td><td>0</td><td>0</td><td>0</td><td>0</td><td>0</td><td>0</td><td>0</td><td>1</td><td>0</td><td>000</td><td>imem → {PC+4[31:28], índice, 00} → PC</td></tr>
+<h3>Opcode / funct, controles y camino por instrucción</h3><div class="scroll"><table><tr><th>Instrucción</th><th>Opcode</th><th>Funct</th><th>RegDst</th><th>ALUSrc</th><th>MemtoReg</th><th>RegWrite</th><th>MemRead</th><th>MemWrite</th><th>Branch</th><th>Jump</th><th>ExtOp</th><th>ALUOp</th><th>Operación ALU</th><th>Camino</th></tr>
+<tr><td>add, sub, slt, or, and</td><td class='mono'>000000</td><td>ver tabla</td><td>1</td><td>0</td><td>0</td><td>1</td><td>0</td><td>0</td><td>0</td><td>0</td><td>0</td><td class='mono'>010</td><td>según funct</td><td>PC → imem → regfile (rs, rt) → ALU → mux MemtoReg → regfile (escribe rd)</td></tr>
+<tr><td>addi</td><td class='mono'>001000</td><td>—</td><td>0</td><td>1</td><td>0</td><td>1</td><td>0</td><td>0</td><td>0</td><td>0</td><td>0</td><td class='mono'>000</td><td>0010 (ADD)</td><td>PC → imem → regfile (rs) + ext (signo) → ALU (suma) → regfile (escribe rt)</td></tr>
+<tr><td>slti</td><td class='mono'>001010</td><td>—</td><td>0</td><td>1</td><td>0</td><td>1</td><td>0</td><td>0</td><td>0</td><td>0</td><td>0</td><td class='mono'>011</td><td>0111 (SLT)</td><td>PC → imem → regfile (rs) + ext (signo) → ALU (slt) → regfile (escribe rt)</td></tr>
+<tr><td>andi</td><td class='mono'>001100</td><td>—</td><td>0</td><td>1</td><td>0</td><td>1</td><td>0</td><td>0</td><td>0</td><td>0</td><td>1</td><td class='mono'>100</td><td>0000 (AND)</td><td>PC → imem → regfile (rs) + ext (ceros) → ALU (and) → regfile (escribe rt)</td></tr>
+<tr><td>ori</td><td class='mono'>001101</td><td>—</td><td>0</td><td>1</td><td>0</td><td>1</td><td>0</td><td>0</td><td>0</td><td>0</td><td>1</td><td class='mono'>101</td><td>0001 (OR)</td><td>PC → imem → regfile (rs) + ext (ceros) → ALU (or) → regfile (escribe rt)</td></tr>
+<tr><td>lw</td><td class='mono'>100011</td><td>—</td><td>0</td><td>1</td><td>1</td><td>1</td><td>1</td><td>0</td><td>0</td><td>0</td><td>0</td><td class='mono'>000</td><td>0010 (ADD)</td><td>PC → imem → regfile (rs) + ext (signo) → ALU (suma) → dmem (lee) → mux MemtoReg → regfile (escribe rt)</td></tr>
+<tr><td>sw</td><td class='mono'>101011</td><td>—</td><td>0</td><td>1</td><td>0</td><td>0</td><td>0</td><td>1</td><td>0</td><td>0</td><td>0</td><td class='mono'>000</td><td>0010 (ADD)</td><td>PC → imem → regfile (rs, rt) + ext (signo) → ALU (suma) → dmem (escribe rt)</td></tr>
+<tr><td>beq</td><td class='mono'>000100</td><td>—</td><td>0</td><td>0</td><td>0</td><td>0</td><td>0</td><td>0</td><td>1</td><td>0</td><td>0</td><td class='mono'>001</td><td>0110 (SUB)</td><td>PC → imem → regfile (rs, rt) → ALU (resta, zero) → Branch·zero → mux_branch → PC</td></tr>
+<tr><td>j</td><td class='mono'>000010</td><td>—</td><td>0</td><td>0</td><td>0</td><td>0</td><td>0</td><td>0</td><td>0</td><td>1</td><td>0</td><td class='mono'>000</td><td>—</td><td>PC → imem → {PC+4[31:28], instr[25:0], 00} → mux_jump → PC</td></tr>
 </table></div>
-<p><b>Funct de las instrucciones tipo R (opcode 000000):</b></p>
-<div class="scroll"><table>
-<tr><th>Instrucción</th><th>funct</th><th>Operación ALU (4 bits)</th></tr>
-<tr><td>add</td><td>100000</td><td>0010 (suma)</td></tr>
-<tr><td>sub</td><td>100010</td><td>0110 (resta)</td></tr>
-<tr><td>and</td><td>100100</td><td>0000 (AND)</td></tr>
-<tr><td>or</td><td>100101</td><td>0001 (OR)</td></tr>
-<tr><td>slt</td><td>101010</td><td>0111 (menor que, con signo)</td></tr>
-</table></div>
-
-<h2 id="instrucciones">Instrucciones implementadas</h2>
-<p>El procesador entiende 13 instrucciones. Se agrupan en tres formatos, según cómo se reparten los 32 bits de cada instrucción.</p>
-<ul>
-  <li><b>Formato R (operan entre registros):</b> add (suma), sub (resta), slt (guarda 1 si el primer registro es menor que el segundo, comparando con signo, y 0 si no), or y and (operaciones bit a bit). Los 32 bits se dividen en: opcode (6 bits, siempre <code>000000</code>), <code>rs</code> y <code>rt</code> (5 bits cada uno, los registros que se leen), <code>rd</code> (5 bits, el registro donde se guarda el resultado), <code>shamt</code> (5 bits, no se usa en este proyecto) y <code>funct</code> (6 bits, que indica cuál de las cinco operaciones hacer). Ejemplo: <code>add $t2,$t0,$t1</code> guarda en <code>$t2</code> la suma de <code>$t0</code> y <code>$t1</code>.</li>
-  <li><b>Formato I (usan una constante o la memoria):</b> addi (suma una constante), slti (compara con una constante), andi y ori (and u or con una constante), lw (lee una palabra de la memoria), sw (escribe una palabra en la memoria) y beq (salta si dos registros son iguales). Los bits son: opcode (6), <code>rs</code> (5), <code>rt</code> (5) y un número de 16 bits llamado inmediato. Ese número se agranda a 32 bits de dos maneras: <b>con signo</b> en addi, slti, lw, sw y beq (así pueden usarse números negativos) y <b>con ceros</b> en andi y ori (así un 1 en el bit 15 no se convierte en número negativo). En lw y sw, la dirección de memoria es el valor del registro base más el desplazamiento.</li>
-  <li><b>Formato J (salto):</b> <code>j</code> cambia el programa a otra dirección. Usa el opcode (6 bits) y un índice de 26 bits. La nueva dirección se arma juntando los 4 bits más altos de <code>PC+4</code>, el índice de 26 bits y dos ceros al final. Se usa el modelo didáctico sin «ranura de retardo», es decir, la instrucción que sigue al salto no se ejecuta.</li>
-  <li><b>Cuál es la siguiente instrucción:</b> normalmente el PC avanza 4 bytes (<code>PC + 4</code>). En <code>beq</code>, si los dos registros son iguales el PC va a <code>PC + 4 + 4 × inmediato</code>; si son distintos, sigue en <code>PC + 4</code>.</li>
-</ul>
-
-<h2 id="memorias">Organización de memorias</h2>
-<ul>
-  <li><b>imem:</b> 256 palabras de 32 bits, índice <code>PC[9:2]</code> (PC/4). Se precarga con <code>$readmemh("tests/prog.hex")</code>, una palabra por línea en hexadecimal.</li>
-  <li><b>dmem:</b> 256 palabras de 32 bits, direcciones de byte alineadas a 4, índice <code>addr[9:2]</code>. Precarga con <code>tests/dmem_init.hex</code>.</li>
-  <li><b>Registros:</b> precarga con <code>tests/regs_init.hex</code> (32 líneas, una por registro).</li>
-</ul>
-
+<p class="mut">ExtOp: 0 = extensión con signo, 1 = con ceros. En sw y beq, MemtoReg y RegDst no importan (RegWrite = 0). Opcodes no soportados producen todos los controles en 0 (sin efecto).</p>
+<h3>Funct de las instrucciones tipo R (opcode 000000)</h3><div class="scroll"><table><tr><th>Instrucción</th><th>funct</th><th>ctl ALU</th></tr><tr><td>add</td><td class='mono'>100000</td><td>0010 ADD</td></tr><tr><td>sub</td><td class='mono'>100010</td><td>0110 SUB</td></tr><tr><td>and</td><td class='mono'>100100</td><td>0000 AND</td></tr><tr><td>or</td><td class='mono'>100101</td><td>0001 OR</td></tr><tr><td>slt</td><td class='mono'>101010</td><td>0111 SLT</td></tr></table></div>
+<h2 id="instrucciones">Instrucciones implementadas</h2><ul><li><b>Formato R</b> (add, sub, slt, or, and): <code>op[31:26] rs[25:21] rt[20:16] rd[15:11] shamt[10:6] funct[5:0]</code>. slt compara con signo.</li><li><b>Formato I</b> (addi, slti, andi, ori, lw, sw, beq): <code>op rs rt imm[15:0]</code>. addi, slti, lw, sw y beq extienden el inmediato con signo; andi y ori con ceros.</li><li><b>Formato J</b> (j): <code>op[31:26] índice[25:0]</code>; destino = <code>{PC+4[31:28], índice, 00}</code>, sin ranura de retardo.</li><li>beq tomado: <code>PC + 4 + 4 × imm</code>; no tomado: <code>PC + 4</code>.</li></ul>
+<h2 id="memorias">Organización de memorias</h2><ul><li><b>imem</b>: 256 palabras de 32 bits (1 KiB). Se indexa por <code>PC[9:2]</code> (PC/4). Se precarga con <code>$readmemh("tests/prog.hex")</code>; una palabra por línea, en hexadecimal.</li><li><b>dmem</b>: 256 palabras de 32 bits, direcciones de byte alineadas a 4, índice <code>addr[9:2]</code>. Precarga con <code>tests/dmem_init.hex</code> (formato <code>@índice</code> en hex seguido del dato).</li><li><b>Registros</b>: precarga con <code>tests/regs_init.hex</code> (32 líneas, una por registro).</li><li>En el programa completo: <code>$s0 = 0x0C</code>, <code>$s3 = 0x20</code> y <code>mem[0x40] = 0xCAFEF00D</code>.</li></ul>
 <h2 id="pruebas">Pruebas y evidencias</h2>
-<p>Cada caso parte de un estado inicial documentado, aplica una instrucción, da un ciclo de reloj y compara controles, registros, memoria y PC. Bus de controles: {RegDst, ALUSrc, MemtoReg, RegWrite, MemRead, MemWrite, Branch, Jump, ExtOp, ALUOp}.</p>
-<div class="scroll"><table>
-<tr><th>#</th><th>Instrucción</th><th>Código máquina</th><th>PC y estado inicial</th><th>Controles esperados</th><th>Esperado</th><th>Observado y resultado</th></tr>
-<tr><td>1</td><td>add $t2,$t0,$t1</td><td>0x01095020</td><td>PC=0x00000000<br>$t0=0x00000005<br>$t1=0x00000007</td><td>100100000010</td><td>$t2=0x0000000C<br>PC=0x00000004</td><td>Igual al esperado<br><b>PASA</b></td></tr>
-<tr><td>2</td><td>sub $t2,$t0,$t1</td><td>0x01095022</td><td>PC=0x00000000<br>$t0=0x00000005<br>$t1=0x00000007</td><td>100100000010</td><td>$t2=0xFFFFFFFE<br>PC=0x00000004</td><td>Igual al esperado<br><b>PASA</b></td></tr>
-<tr><td>3</td><td>slt $t2,$t0,$t1</td><td>0x0109502A</td><td>PC=0x00000000<br>$t0=0xFFFFFFFD<br>$t1=0x00000002<br>$t2=0x00000063</td><td>100100000010</td><td>$t2=0x00000001<br>PC=0x00000004</td><td>Igual al esperado<br><b>PASA</b></td></tr>
-<tr><td>4</td><td>slt $t2,$t0,$t1</td><td>0x0109502A</td><td>PC=0x00000000<br>$t0=0x00000002<br>$t1=0xFFFFFFFD<br>$t2=0x00000063</td><td>100100000010</td><td>$t2=0x00000000<br>PC=0x00000004</td><td>Igual al esperado<br><b>PASA</b></td></tr>
-<tr><td>5</td><td>or $t2,$t0,$t1</td><td>0x01095025</td><td>PC=0x00000000<br>$t0=0x0F0F0F0F<br>$t1=0x00FF00FF</td><td>100100000010</td><td>$t2=0x0FFF0FFF<br>PC=0x00000004</td><td>Igual al esperado<br><b>PASA</b></td></tr>
-<tr><td>6</td><td>and $t2,$t0,$t1</td><td>0x01095024</td><td>PC=0x00000000<br>$t0=0x0F0F0F0F<br>$t1=0x00FF00FF</td><td>100100000010</td><td>$t2=0x000F000F<br>PC=0x00000004</td><td>Igual al esperado<br><b>PASA</b></td></tr>
-<tr><td>7</td><td>addi $t0,$t1,-4</td><td>0x2128FFFC</td><td>PC=0x00000000<br>$t1=0x0000000A</td><td>010100000000</td><td>$t0=0x00000006<br>PC=0x00000004</td><td>Igual al esperado<br><b>PASA</b></td></tr>
-<tr><td>8</td><td>slti $t0,$t1,-1</td><td>0x2928FFFF</td><td>PC=0x00000000<br>$t1=0xFFFFFFFB</td><td>010100000011</td><td>$t0=0x00000001<br>PC=0x00000004</td><td>Igual al esperado<br><b>PASA</b></td></tr>
-<tr><td>9</td><td>slti $t0,$t1,-1</td><td>0x2928FFFF</td><td>PC=0x00000000<br>$t1=0x00000003<br>$t0=0x00000063</td><td>010100000011</td><td>$t0=0x00000000<br>PC=0x00000004</td><td>Igual al esperado<br><b>PASA</b></td></tr>
-<tr><td>10</td><td>andi $t0,$t1,0x8FF0</td><td>0x31288FF0</td><td>PC=0x00000000<br>$t1=0xFFFFFFFF</td><td>010100001100</td><td>$t0=0x00008FF0<br>PC=0x00000004</td><td>Igual al esperado<br><b>PASA</b></td></tr>
-<tr><td>11</td><td>ori $t0,$t1,0x8001</td><td>0x35288001</td><td>PC=0x00000000<br>$t1=0x10000000</td><td>010100001101</td><td>$t0=0x10008001<br>PC=0x00000004</td><td>Igual al esperado<br><b>PASA</b></td></tr>
-<tr><td>12</td><td>sw $t0,8($t1)</td><td>0xAD280008</td><td>PC=0x00000000<br>$t0=0xDEADBEEF<br>$t1=0x00000010</td><td>010001000000</td><td>mem[0x18]=0xDEADBEEF<br>PC=0x00000004</td><td>Igual al esperado<br><b>PASA</b></td></tr>
-<tr><td>13</td><td>sw $t0,-4($t1)</td><td>0xAD28FFFC</td><td>PC=0x00000000<br>$t0=0x01020304<br>$t1=0x00000020</td><td>010001000000</td><td>mem[0x1C]=0x01020304<br>PC=0x00000004</td><td>Igual al esperado<br><b>PASA</b></td></tr>
-<tr><td>14</td><td>lw $t0,4($t1)</td><td>0x8D280004</td><td>PC=0x00000000<br>$t1=0x00000008<br>mem[0x0C]=0x12345678</td><td>011110000000</td><td>$t0=0x12345678<br>PC=0x00000004</td><td>Igual al esperado<br><b>PASA</b></td></tr>
-<tr><td>15</td><td>lw $t0,-8($t1)</td><td>0x8D28FFF8</td><td>PC=0x00000000<br>$t1=0x00000020<br>mem[0x18]=0xAABBCCDD</td><td>011110000000</td><td>$t0=0xAABBCCDD<br>PC=0x00000004</td><td>Igual al esperado<br><b>PASA</b></td></tr>
-<tr><td>16</td><td>beq $t0,$t1,3</td><td>0x11090003</td><td>PC=0x00000020<br>$t0=0x00000009<br>$t1=0x00000009</td><td>000000100001</td><td>PC=0x00000030</td><td>Igual al esperado<br><b>PASA</b></td></tr>
-<tr><td>17</td><td>beq $t0,$t1,3</td><td>0x11090003</td><td>PC=0x00000020<br>$t0=0x00000001<br>$t1=0x00000002</td><td>000000100001</td><td>PC=0x00000024</td><td>Igual al esperado<br><b>PASA</b></td></tr>
-<tr><td>18</td><td>beq $t0,$t1,-2</td><td>0x1109FFFE</td><td>PC=0x00000040<br>$t0=0x00000007<br>$t1=0x00000007</td><td>000000100001</td><td>PC=0x0000003C</td><td>Igual al esperado<br><b>PASA</b></td></tr>
-<tr><td>19</td><td>j 0x40</td><td>0x08000040</td><td>PC=0x00000010</td><td>000000010000</td><td>PC=0x00000100</td><td>Igual al esperado<br><b>PASA</b></td></tr>
-<tr><td>20</td><td>j 0x20</td><td>0x08000020</td><td>PC=0x10000008</td><td>000000010000</td><td>PC=0x10000080</td><td>Igual al esperado<br><b>PASA</b></td></tr>
-<tr><td>21</td><td>add $zero,$t0,$t1</td><td>0x01090020</td><td>PC=0x00000000<br>$t0=0x00000005<br>$t1=0x00000007</td><td>100100000010</td><td>$zero=0x00000000<br>PC=0x00000004</td><td>Igual al esperado<br><b>PASA</b></td></tr>
-<tr><td>22</td><td>addi $zero,$zero,5</td><td>0x20000005</td><td>PC=0x00000000</td><td>010100000000</td><td>$zero=0x00000000<br>PC=0x00000004</td><td>Igual al esperado<br><b>PASA</b></td></tr>
+<div class="card">Resultado de la simulación por instrucción (<code>build/cases.log</code>): <b>22 casos pasan, 0 fallan</b>.</div>
+<div class="scroll"><table><tr><th>#</th><th>Instrucción</th><th>Código máquina</th><th>PC y estado inicial</th><th>Controles esperados</th><th>Esperado</th><th>Observado</th><th>Estado</th></tr>
+<tr><td>1</td><td><code>add $t2,$t0,$t1</code><br><span class='mut'>Suma 5 + 7 = 12</span></td><td class='mono'>0x01095020<br>000000 01000 01001 01010 00000 100000</td><td class='mono'>PC=0x00000000<br>$t0=0x00000005<br>$t1=0x00000007</td><td class='mono'>100100000010<br><span class='mut'>observado: 100100000010 (OK)</span></td><td class='mono'>$t2=0x0000000C<br>PC=0x00000004</td><td class='mono'>$t2=0x0000000C<br>PC=0x00000004</td><td><span class="b ok">PASA</span></td></tr>
+<tr><td>2</td><td><code>sub $t2,$t0,$t1</code><br><span class='mut'>Resta 5 - 7 = -2 (complemento a 2)</span></td><td class='mono'>0x01095022<br>000000 01000 01001 01010 00000 100010</td><td class='mono'>PC=0x00000000<br>$t0=0x00000005<br>$t1=0x00000007</td><td class='mono'>100100000010<br><span class='mut'>observado: 100100000010 (OK)</span></td><td class='mono'>$t2=0xFFFFFFFE<br>PC=0x00000004</td><td class='mono'>$t2=0xFFFFFFFE<br>PC=0x00000004</td><td><span class="b ok">PASA</span></td></tr>
+<tr><td>3</td><td><code>slt $t2,$t0,$t1</code><br><span class='mut'>Comparacion verdadera con signo: -3 &lt; 2</span></td><td class='mono'>0x0109502A<br>000000 01000 01001 01010 00000 101010</td><td class='mono'>PC=0x00000000<br>$t0=0xFFFFFFFD<br>$t1=0x00000002<br>$t2=0x00000063</td><td class='mono'>100100000010<br><span class='mut'>observado: 100100000010 (OK)</span></td><td class='mono'>$t2=0x00000001<br>PC=0x00000004</td><td class='mono'>$t2=0x00000001<br>PC=0x00000004</td><td><span class="b ok">PASA</span></td></tr>
+<tr><td>4</td><td><code>slt $t2,$t0,$t1</code><br><span class='mut'>Comparacion falsa con signo: 2 &lt; -3 es falso (sin signo seria verdadero)</span></td><td class='mono'>0x0109502A<br>000000 01000 01001 01010 00000 101010</td><td class='mono'>PC=0x00000000<br>$t0=0x00000002<br>$t1=0xFFFFFFFD<br>$t2=0x00000063</td><td class='mono'>100100000010<br><span class='mut'>observado: 100100000010 (OK)</span></td><td class='mono'>$t2=0x00000000<br>PC=0x00000004</td><td class='mono'>$t2=0x00000000<br>PC=0x00000004</td><td><span class="b ok">PASA</span></td></tr>
+<tr><td>5</td><td><code>or $t2,$t0,$t1</code><br><span class='mut'>OR bit a bit</span></td><td class='mono'>0x01095025<br>000000 01000 01001 01010 00000 100101</td><td class='mono'>PC=0x00000000<br>$t0=0x0F0F0F0F<br>$t1=0x00FF00FF</td><td class='mono'>100100000010<br><span class='mut'>observado: 100100000010 (OK)</span></td><td class='mono'>$t2=0x0FFF0FFF<br>PC=0x00000004</td><td class='mono'>$t2=0x0FFF0FFF<br>PC=0x00000004</td><td><span class="b ok">PASA</span></td></tr>
+<tr><td>6</td><td><code>and $t2,$t0,$t1</code><br><span class='mut'>AND bit a bit</span></td><td class='mono'>0x01095024<br>000000 01000 01001 01010 00000 100100</td><td class='mono'>PC=0x00000000<br>$t0=0x0F0F0F0F<br>$t1=0x00FF00FF</td><td class='mono'>100100000010<br><span class='mut'>observado: 100100000010 (OK)</span></td><td class='mono'>$t2=0x000F000F<br>PC=0x00000004</td><td class='mono'>$t2=0x000F000F<br>PC=0x00000004</td><td><span class="b ok">PASA</span></td></tr>
+<tr><td>7</td><td><code>addi $t0,$t1,-4</code><br><span class='mut'>Inmediato negativo: 10 + (-4) = 6</span></td><td class='mono'>0x2128FFFC<br>001000 01001 01000 1111111111111100</td><td class='mono'>PC=0x00000000<br>$t1=0x0000000A</td><td class='mono'>010100000000<br><span class='mut'>observado: 010100000000 (OK)</span></td><td class='mono'>$t0=0x00000006<br>PC=0x00000004</td><td class='mono'>$t0=0x00000006<br>PC=0x00000004</td><td><span class="b ok">PASA</span></td></tr>
+<tr><td>8</td><td><code>slti $t0,$t1,-1</code><br><span class='mut'>slti verdadero con inmediato negativo: -5 &lt; -1</span></td><td class='mono'>0x2928FFFF<br>001010 01001 01000 1111111111111111</td><td class='mono'>PC=0x00000000<br>$t1=0xFFFFFFFB</td><td class='mono'>010100000011<br><span class='mut'>observado: 010100000011 (OK)</span></td><td class='mono'>$t0=0x00000001<br>PC=0x00000004</td><td class='mono'>$t0=0x00000001<br>PC=0x00000004</td><td><span class="b ok">PASA</span></td></tr>
+<tr><td>9</td><td><code>slti $t0,$t1,-1</code><br><span class='mut'>slti falso: 3 &lt; -1 es falso</span></td><td class='mono'>0x2928FFFF<br>001010 01001 01000 1111111111111111</td><td class='mono'>PC=0x00000000<br>$t1=0x00000003<br>$t0=0x00000063</td><td class='mono'>010100000011<br><span class='mut'>observado: 010100000011 (OK)</span></td><td class='mono'>$t0=0x00000000<br>PC=0x00000004</td><td class='mono'>$t0=0x00000000<br>PC=0x00000004</td><td><span class="b ok">PASA</span></td></tr>
+<tr><td>10</td><td><code>andi $t0,$t1,0x8FF0</code><br><span class='mut'>Bit 15 = 1: extension con ceros (con signo daria 0xFFFF8FF0)</span></td><td class='mono'>0x31288FF0<br>001100 01001 01000 1000111111110000</td><td class='mono'>PC=0x00000000<br>$t1=0xFFFFFFFF</td><td class='mono'>010100001100<br><span class='mut'>observado: 010100001100 (OK)</span></td><td class='mono'>$t0=0x00008FF0<br>PC=0x00000004</td><td class='mono'>$t0=0x00008FF0<br>PC=0x00000004</td><td><span class="b ok">PASA</span></td></tr>
+<tr><td>11</td><td><code>ori $t0,$t1,0x8001</code><br><span class='mut'>Bit 15 = 1: extension con ceros (con signo daria 0xFFFF8001)</span></td><td class='mono'>0x35288001<br>001101 01001 01000 1000000000000001</td><td class='mono'>PC=0x00000000<br>$t1=0x10000000</td><td class='mono'>010100001101<br><span class='mut'>observado: 010100001101 (OK)</span></td><td class='mono'>$t0=0x10008001<br>PC=0x00000004</td><td class='mono'>$t0=0x10008001<br>PC=0x00000004</td><td><span class="b ok">PASA</span></td></tr>
+<tr><td>12</td><td><code>sw $t0,8($t1)</code><br><span class='mut'>Direccion = 0x10 + 8 = 0x18</span></td><td class='mono'>0xAD280008<br>101011 01001 01000 0000000000001000</td><td class='mono'>PC=0x00000000<br>$t0=0xDEADBEEF<br>$t1=0x00000010</td><td class='mono'>010001000000<br><span class='mut'>observado: 010001000000 (OK)</span></td><td class='mono'>mem[0x18]=0xDEADBEEF<br>PC=0x00000004</td><td class='mono'>mem[0x18]=0xDEADBEEF<br>PC=0x00000004</td><td><span class="b ok">PASA</span></td></tr>
+<tr><td>13</td><td><code>sw $t0,-4($t1)</code><br><span class='mut'>Desplazamiento negativo: 0x20 - 4 = 0x1C</span></td><td class='mono'>0xAD28FFFC<br>101011 01001 01000 1111111111111100</td><td class='mono'>PC=0x00000000<br>$t0=0x01020304<br>$t1=0x00000020</td><td class='mono'>010001000000<br><span class='mut'>observado: 010001000000 (OK)</span></td><td class='mono'>mem[0x1C]=0x01020304<br>PC=0x00000004</td><td class='mono'>mem[0x1C]=0x01020304<br>PC=0x00000004</td><td><span class="b ok">PASA</span></td></tr>
+<tr><td>14</td><td><code>lw $t0,4($t1)</code><br><span class='mut'>Direccion = 8 + 4 = 0x0C</span></td><td class='mono'>0x8D280004<br>100011 01001 01000 0000000000000100</td><td class='mono'>PC=0x00000000<br>$t1=0x00000008<br>mem[0x0C]=0x12345678</td><td class='mono'>011110000000<br><span class='mut'>observado: 011110000000 (OK)</span></td><td class='mono'>$t0=0x12345678<br>PC=0x00000004</td><td class='mono'>$t0=0x12345678<br>PC=0x00000004</td><td><span class="b ok">PASA</span></td></tr>
+<tr><td>15</td><td><code>lw $t0,-8($t1)</code><br><span class='mut'>Desplazamiento negativo: 0x20 - 8 = 0x18</span></td><td class='mono'>0x8D28FFF8<br>100011 01001 01000 1111111111111000</td><td class='mono'>PC=0x00000000<br>$t1=0x00000020<br>mem[0x18]=0xAABBCCDD</td><td class='mono'>011110000000<br><span class='mut'>observado: 011110000000 (OK)</span></td><td class='mono'>$t0=0xAABBCCDD<br>PC=0x00000004</td><td class='mono'>$t0=0xAABBCCDD<br>PC=0x00000004</td><td><span class="b ok">PASA</span></td></tr>
+<tr><td>16</td><td><code>beq $t0,$t1,3</code><br><span class='mut'>beq tomado: 0x20 + 4 + 4*3 = 0x30</span></td><td class='mono'>0x11090003<br>000100 01000 01001 0000000000000011</td><td class='mono'>PC=0x00000020<br>$t0=0x00000009<br>$t1=0x00000009</td><td class='mono'>000000100001<br><span class='mut'>observado: 000000100001 (OK)</span></td><td class='mono'>PC=0x00000030</td><td class='mono'>PC=0x00000030</td><td><span class="b ok">PASA</span></td></tr>
+<tr><td>17</td><td><code>beq $t0,$t1,3</code><br><span class='mut'>beq no tomado: PC + 4</span></td><td class='mono'>0x11090003<br>000100 01000 01001 0000000000000011</td><td class='mono'>PC=0x00000020<br>$t0=0x00000001<br>$t1=0x00000002</td><td class='mono'>000000100001<br><span class='mut'>observado: 000000100001 (OK)</span></td><td class='mono'>PC=0x00000024</td><td class='mono'>PC=0x00000024</td><td><span class="b ok">PASA</span></td></tr>
+<tr><td>18</td><td><code>beq $t0,$t1,-2</code><br><span class='mut'>beq tomado hacia atras: 0x40 + 4 - 8 = 0x3C</span></td><td class='mono'>0x1109FFFE<br>000100 01000 01001 1111111111111110</td><td class='mono'>PC=0x00000040<br>$t0=0x00000007<br>$t1=0x00000007</td><td class='mono'>000000100001<br><span class='mut'>observado: 000000100001 (OK)</span></td><td class='mono'>PC=0x0000003C</td><td class='mono'>PC=0x0000003C</td><td><span class="b ok">PASA</span></td></tr>
+<tr><td>19</td><td><code>j 0x40</code><br><span class='mut'>Salto: {PC+4[31:28], indice, 00} = 0x00000100</span></td><td class='mono'>0x08000040<br>000010 00000000000000000001000000</td><td class='mono'>PC=0x00000010</td><td class='mono'>000000010000<br><span class='mut'>observado: 000000010000 (OK)</span></td><td class='mono'>PC=0x00000100</td><td class='mono'>PC=0x00000100</td><td><span class="b ok">PASA</span></td></tr>
+<tr><td>20</td><td><code>j 0x20</code><br><span class='mut'>Salto con bits altos de PC+4 = 0x1: destino 0x10000080</span></td><td class='mono'>0x08000020<br>000010 00000000000000000000100000</td><td class='mono'>PC=0x10000008</td><td class='mono'>000000010000<br><span class='mut'>observado: 000000010000 (OK)</span></td><td class='mono'>PC=0x10000080</td><td class='mono'>PC=0x10000080</td><td><span class="b ok">PASA</span></td></tr>
+<tr><td>21</td><td><code>add $zero,$t0,$t1</code><br><span class='mut'>Escritura en $zero descartada</span></td><td class='mono'>0x01090020<br>000000 01000 01001 00000 00000 100000</td><td class='mono'>PC=0x00000000<br>$t0=0x00000005<br>$t1=0x00000007</td><td class='mono'>100100000010<br><span class='mut'>observado: 100100000010 (OK)</span></td><td class='mono'>$zero=0x00000000<br>PC=0x00000004</td><td class='mono'>$zero=0x00000000<br>PC=0x00000004</td><td><span class="b ok">PASA</span></td></tr>
+<tr><td>22</td><td><code>addi $zero,$zero,5</code><br><span class='mut'>Escritura en $zero descartada (formato I)</span></td><td class='mono'>0x20000005<br>001000 00000 00000 0000000000000101</td><td class='mono'>PC=0x00000000</td><td class='mono'>010100000000<br><span class='mut'>observado: 010100000000 (OK)</span></td><td class='mono'>$zero=0x00000000<br>PC=0x00000004</td><td class='mono'>$zero=0x00000000<br>PC=0x00000004</td><td><span class="b ok">PASA</span></td></tr>
 </table></div>
-<p class="mut">Los casos 3 y 4 comprueban slt con signo (-3 &lt; 2 es verdadero; 2 &lt; -3 es falso). Los casos 10 y 11 usan bit 15 = 1 para comprobar la extensión con ceros. Los casos 16 y 17 son beq tomado y no tomado. Los casos 21 y 22 intentan escribir en $zero.</p>
-<div class="card">Resultado de <code>tb_cases</code> en ModelSim Intel FPGA Edition 2020.1 (24/nov/2026): <b>22 casos pasan, 0 fallan</b>. La compilación terminó con 0 errores y 0 advertencias. El testbench compara con igualdad exacta, por lo que «PASA» significa que cada valor observado fue idéntico al esperado.</div>
-
-<h3>Programa completo (formatos R, I y J)</h3>
-<p>El archivo <code>tests/prog.hex</code> carga un programa de 21 instrucciones que usa los tres formatos, con un <code>beq</code> tomado, otro no tomado y un <code>j</code>. Se ejecuta durante 24 ciclos con <code>$s0 = 0x0C</code>, <code>$s3 = 0x20</code> y <code>mem[0x40] = 0xCAFEF00D</code>. Resultado en ModelSim: <b>PROGRAMA COMPLETO CORRECTO (34 comprobaciones, 0 fallas)</b>.</p>
-
-<h2 id="ondas">Formas de onda explicadas</h2>
-<p>Las señales observadas son: <code>clk</code> (reloj), <code>w_pc</code> (PC), <code>w_instr</code> (instrucción en curso), <code>w_ctrl</code> (bus de 12 bits de control, en binario), <code>w_aluctl</code> (operación de la ALU, en binario), <code>w_alu</code> (resultado de la ALU), <code>w_zero</code> (indica que el resultado de la ALU es cero) y <code>w_t0</code>, <code>w_t1</code>, <code>w_t2</code>, <code>w_t3</code>, <code>w_s4</code> (registros). Cada ciclo dura 10 ns, y el PC y los registros se actualizan en el flanco de subida del reloj. Los valores se muestran en hexadecimal, salvo los controles, que están en binario.</p>
-
-<div class="card">
-  <p><b>Vista general del programa.</b></p>
-  <img src="img/onda_general.png" alt="Simulación completa del programa en ModelSim">
-  <p>El PC avanza de 4 en 4 hasta <code>0x34</code>, salta a <code>0x3C</code> (<code>beq</code> tomado), sigue a <code>0x40</code>, salta a <code>0x4C</code> (<code>j</code>) y termina repitiendo el salto en <code>0x50</code>. Los registros terminan en <code>$t0 = 5</code>, <code>$t1 = -3</code> (<code>0xFFFFFFFD</code> en complemento a 2), <code>$t2 = 2</code>, <code>$t3 = 8</code> y <code>$s4 = 8</code>, como se esperaba.</p>
+<p class="mut">Bus de controles: {RegDst, ALUSrc, MemtoReg, RegWrite, MemRead, MemWrite, Branch, Jump, ExtOp, ALUOp[2:0]}.</p>
+<h3>Programa completo (recorrido por formatos R, I y J)</h3><div class="scroll"><table><tr><th>PC</th><th>Código</th><th>Instrucción</th></tr>
+<tr><td class='mono'>0x00</td><td class='mono'>0x20080005</td><td><code>addi $t0,$zero,5</code></td></tr>
+<tr><td class='mono'>0x04</td><td class='mono'>0x2009FFFD</td><td><code>addi $t1,$zero,-3</code></td></tr>
+<tr><td class='mono'>0x08</td><td class='mono'>0x01095020</td><td><code>add  $t2,$t0,$t1</code></td></tr>
+<tr><td class='mono'>0x0C</td><td class='mono'>0x01095822</td><td><code>sub  $t3,$t0,$t1</code></td></tr>
+<tr><td class='mono'>0x10</td><td class='mono'>0x0128602A</td><td><code>slt  $t4,$t1,$t0</code></td></tr>
+<tr><td class='mono'>0x14</td><td class='mono'>0x01106824</td><td><code>and  $t5,$t0,$s0</code></td></tr>
+<tr><td class='mono'>0x18</td><td class='mono'>0x01107025</td><td><code>or   $t6,$t0,$s0</code></td></tr>
+<tr><td class='mono'>0x1C</td><td class='mono'>0x340F8001</td><td><code>ori  $t7,$zero,0x8001</code></td></tr>
+<tr><td class='mono'>0x20</td><td class='mono'>0x31F1FF00</td><td><code>andi $s1,$t7,0xFF00</code></td></tr>
+<tr><td class='mono'>0x24</td><td class='mono'>0x29320000</td><td><code>slti $s2,$t1,0</code></td></tr>
+<tr><td class='mono'>0x28</td><td class='mono'>0xAE6B0000</td><td><code>sw   $t3,0($s3)</code></td></tr>
+<tr><td class='mono'>0x2C</td><td class='mono'>0x8E740000</td><td><code>lw   $s4,0($s3)</code></td></tr>
+<tr><td class='mono'>0x30</td><td class='mono'>0x8C170040</td><td><code>lw   $s7,64($zero)</code></td></tr>
+<tr><td class='mono'>0x34</td><td class='mono'>0x11740001</td><td><code>beq  $t3,$s4,salta</code></td></tr>
+<tr><td class='mono'>0x38</td><td class='mono'>0x20150063</td><td><code>addi $s5,$zero,99</code></td></tr>
+<tr><td class='mono'>0x3C</td><td class='mono'>0x11090001</td><td><code>beq  $t0,$t1,nunca</code></td></tr>
+<tr><td class='mono'>0x40</td><td class='mono'>0x08000013</td><td><code>j    fin</code></td></tr>
+<tr><td class='mono'>0x44</td><td class='mono'>0x2015004D</td><td><code>addi $s5,$zero,77</code></td></tr>
+<tr><td class='mono'>0x48</td><td class='mono'>0x20150042</td><td><code>addi $s5,$zero,66</code></td></tr>
+<tr><td class='mono'>0x4C</td><td class='mono'>0x20160001</td><td><code>addi $s6,$zero,1</code></td></tr>
+<tr><td class='mono'>0x50</td><td class='mono'>0x08000014</td><td><code>j    alto</code></td></tr>
+</table></div>
+<p>Estado final esperado tras 24 ciclos: <code>$t0=0x00000005</code>, <code>$t1=0xFFFFFFFD</code>, <code>$t2=0x00000002</code>, <code>$t3=0x00000008</code>, <code>$t4=0x00000001</code>, <code>$t5=0x00000004</code>, <code>$t6=0x0000000D</code>, <code>$t7=0x00008001</code>, <code>$s0=0x0000000C</code>, <code>$s1=0x00008000</code>, <code>$s2=0x00000001</code>, <code>$s3=0x00000020</code>, <code>$s4=0x00000008</code>, <code>$s6=0x00000001</code>, <code>$s7=0xCAFEF00D</code>, <code>mem[0x20]=0x00000008</code>, <code>PC=0x00000050</code>.</p>
+<div class="card">Resultado observado del programa (<code>build/program.log</code>): <b>34 comprobaciones correctas, 0 fallidas</b>.</div>
+<h3>Formas de onda (ModelSim)</h3>
+<p>Señales observadas en <code>tb_program</code> (ver <code>waves.do</code>): <code>clk</code>, <code>w_pc</code>, <code>w_instr</code>, <code>w_ctrl</code> (bus {RegDst, ALUSrc, MemtoReg, RegWrite, MemRead, MemWrite, Branch, Jump, ExtOp, ALUOp[2:0]}), <code>w_aluctl</code> (control de ALU), <code>w_alu</code> (resultado), <code>w_zero</code> y los registros <code>w_t0…w_t3</code>, <code>w_s4</code>. Cada instrucción dura un ciclo; el PC y los registros se actualizan en el flanco de subida de <code>clk</code>.</p>
+<div class="card"><h4>Recorrido formato R: <code>add $t2,$t0,$t1</code></h4><p>PC = <code>0x08</code>, código máquina = <code>0x01095020</code>, controles esperados = <code>100100000010 (0x902)</code>, ALUctl esperado = <code>0010 (suma)</code>.</p><p><b>Esperado vs. obtenido:</b> Se leen $t0 = 5 y $t1 = −3 (0xFFFFFFFD); la ALU suma y <code>w_alu</code> vale <code>0x00000002</code>. RegDst = 1 selecciona rd como destino, ALUSrc = 0 usa rd2 como segundo operando, RegWrite = 1. <code>w_zero</code> = 0. En el siguiente flanco <code>w_t2</code> pasa a <code>0x00000002</code> y el PC a <code>0x0C</code>.</p>
+<p><span class="todo">[COMPLETAR: captura de ModelSim guardada como <code>docs/img/onda_R.png</code>; vuelve a generar el reporte]</span></p>
 </div>
-
-<div class="card">
-  <p><b>Recorrido formato R: <code>add $t2,$t0,$t1</code> (PC 0x08).</b></p>
-  <img src="img/onda_R.png" alt="Recorrido tipo R: add">
-  <p><i>Esperado:</i> controles <code>100100000010</code> (RegDst = 1 y RegWrite = 1, ALUOp = 010), ALU en suma (<code>w_aluctl = 0010</code>) y resultado 5 + (-3) = 2. <i>Obtenido:</i> con la instrucción <code>0x01095020</code> en curso, <code>w_alu</code> muestra 2 durante el ciclo y, al llegar el flanco de reloj a los 26 ns, <code>w_t2</code> cambia de 0 a 2. En la misma captura se ve que a los 16 ns <code>w_t1</code> había tomado el valor -3 gracias al <code>addi</code> anterior. Coincide.</p>
+<div class="card"><h4>Recorrido formato I: <code>lw $s4,0($s3)</code></h4><p>PC = <code>0x2C</code>, código máquina = <code>0x8E740000</code>, controles esperados = <code>011110000000 (0x780)</code>, ALUctl esperado = <code>0010 (suma)</code>.</p><p><b>Esperado vs. obtenido:</b> $s3 contiene 0x20 (precargado), el desplazamiento 0 se extiende con signo y la ALU calcula la dirección: <code>w_alu</code> = <code>0x00000020</code>. ALUSrc = 1, MemRead = 1, MemtoReg = 1, RegWrite = 1, RegDst = 0 (destino rt). La memoria devuelve 8 (escrito antes por el <code>sw</code> en 0x28). En el siguiente flanco <code>w_s4</code> pasa a <code>0x00000008</code> y el PC a <code>0x30</code>.</p>
+<p><span class="todo">[COMPLETAR: captura de ModelSim guardada como <code>docs/img/onda_I.png</code>; vuelve a generar el reporte]</span></p>
 </div>
-
-<div class="card">
-  <p><b>Recorrido formato I: <code>lw $s4,0($s3)</code> (PC 0x2C) y <code>beq</code> tomado (PC 0x34).</b></p>
-  <img src="img/onda_I.png" alt="Recorrido tipo I: lw y beq">
-  <p><i>lw, esperado:</i> controles <code>011110000000</code> (ALUSrc, MemtoReg, RegWrite y MemRead en 1), ALU en suma y dirección <code>0x20</code> (<code>$s3</code> + 0), donde el <code>sw</code> anterior guardó el valor 8. <i>Obtenido:</i> <code>w_alu = 0x20</code> y, a los 116 ns, <code>w_s4</code> pasa de 0 a 8.</p>
-  <p><i>beq, esperado:</i> controles <code>000000100001</code> (Branch = 1); la ALU resta <code>$t3 - $s4 = 8 - 8 = 0</code>, <code>w_zero</code> sube a 1 y el PC salta a <code>0x3C</code>. <i>Obtenido:</i> <code>w_aluctl = 0110</code> (resta), <code>w_alu = 0</code>, <code>w_zero = 1</code> y, a los 136 ns, el PC pasa de <code>0x34</code> a <code>0x3C</code>, saltándose la instrucción de <code>0x38</code>. Coincide.</p>
+<div class="card"><h4>Recorrido formato J: <code>j fin</code></h4><p>PC = <code>0x40</code>, código máquina = <code>0x08000013</code>, controles esperados = <code>000000010000 (0x010)</code>, ALUctl esperado = <code>no aplica (ALUOp = 000)</code>.</p><p><b>Esperado vs. obtenido:</b> Jump = 1 y ninguna escritura (RegWrite = MemWrite = 0). El destino es {PC+4[31:28], 0x000013, 00} = <code>0x0000004C</code>: en el flanco siguiente <code>w_pc</code> pasa de <code>0x40</code> a <code>0x4C</code>, sin pasar por <code>0x44</code> ni <code>0x48</code>.</p>
+<p><span class="todo">[COMPLETAR: captura de ModelSim guardada como <code>docs/img/onda_J.png</code>; vuelve a generar el reporte]</span></p>
 </div>
-
-<div class="card">
-  <p><b>Recorrido formato J: <code>j fin</code> (PC 0x40).</b></p>
-  <img src="img/onda_J.png" alt="Recorrido tipo J: j">
-  <p><i>Esperado:</i> controles <code>000000010000</code> (solo Jump = 1) y destino <code>{PC+4[31:28], índice, 00} = 0x4C</code>. <i>Obtenido:</i> la instrucción en curso es <code>0x08000013</code> y, a los 156 ns, el PC pasa de <code>0x40</code> a <code>0x4C</code>, sin ejecutar las instrucciones de <code>0x44</code> y <code>0x48</code>. En el siguiente ciclo se ejecuta <code>addi $s6,$zero,1</code> (<code>0x20160001</code>) y a los 166 ns el PC llega a <code>0x50</code>, donde el programa se queda repitiendo <code>j alto</code> (<code>0x08000014</code>). Coincide.</p>
-</div>
-
-<h2 id="problemas">Problemas y soluciones</h2>
-<div class="card">
-  <p><b>1. ModelSim no encontraba los archivos de prueba.</b> Los testbenches leen <code>tests/cases.vh</code> y <code>tests/prog.hex</code> con rutas relativas, y la simulación se había iniciado desde otra carpeta; además, la ruta escrita con <code>\</code> hacía fallar el <code>cd</code>. <i>Solución:</i> escribir la ruta con <code>/</code>, confirmar con <code>pwd</code> y <code>ls</code> que se estaba en la raíz del proyecto y volver a compilar.</p>
-  <p><b>2. No se veían las formas de onda.</b> Tras <code>run -all</code> solo aparecía texto en la consola. La ventana Wave estaba cerrada y no había señales agregadas. <i>Solución:</i> abrir View → Wave, agregar las señales con <code>add wave</code> y ajustar con <code>wave zoom full</code>; esos comandos quedaron en <code>waves.do</code>.</p>
-  <p><b>3. Ejecutar los comandos uno por uno era lento y propenso a errores.</b> Cada corrida exigía repetir <code>vlib</code>, <code>vlog</code>, <code>vsim</code> y <code>run</code> a mano. <i>Solución:</i> crear <code>run_modelsim.bat</code>, que compila, ejecuta los dos testbenches, guarda los logs en <code>build/</code> y ofrece abrir las ondas.</p>
-</div>
-
-<h2 id="conclusiones">Conclusiones individuales</h2>
-<div class="card">
-  <p><b>Daniel Ramirez Bautista</b></p>
-  <p>Con este proyecto entendí cómo funciona un procesador monociclo MIPS de principio a fin. Antes veía el datapath como un diagrama con muchos bloques y flechas, y al simularlo en ModelSim pude ver cómo una instrucción recorre esos bloques en un solo ciclo de reloj: se lee de la memoria, la unidad de control activa las señales, el banco de registros y la ALU hacen su trabajo y, en el flanco de subida, se actualizan el PC, los registros y la memoria.</p>
-</div>
-<div class="card">
-  <p><b>Esther Jaqueline</b></p>
-  <p><span class="todo">[COMPLETAR: conclusión de Esther, escrita por ella]</span></p>
-</div>
-
-<h2 id="ia">Declaración de uso de IA</h2>
-<div class="card">
-  <p><b>Herramienta:</b> Claude (Anthropic).</p>
-  <p><b>Propósito:</b> generación inicial de los módulos Verilog, testbenches, vectores de prueba, scripts de apoyo y plantilla de este reporte.</p>
-  <p><b>Aportes incorporados:</b> carpetas <code>src/</code>, <code>tb/</code>, <code>tests/</code>, <code>tools/</code> y <code>docs/</code>.</p>
-  <p><b>Validación:</b> el equipo compiló y ejecutó el proyecto en ModelSim Intel FPGA Edition 2020.1 el 24/nov/2026: compilación con 0 errores y 0 advertencias, <code>tb_cases</code> con 22/22 casos correctos y <code>tb_program</code> con 34/34 comprobaciones correctas (PC final 0x50). Los valores esperados se escribieron a mano y se contrastaron con un modelo de referencia independiente en Python (<code>tools/mips.py</code>). Se revisaron las formas de onda del programa completo contra el recorrido esperado.</p>
-</div>
-
-<h2 id="referencias">Referencias</h2>
-<ul>
-  <li>D. A. Patterson y J. L. Hennessy, <i>Computer Organization and Design: The Hardware/Software Interface</i>, 5.ª ed., cap. 4.</li>
-  <li>Material, diagramas y prácticas del curso (diapositiva 17, datapath monociclo).</li>
-</ul>
-
-</main>
-<footer class="wrap mut" style="margin:2.5rem auto 2rem;font-size:.85rem">Proyecto final de Arquitectura de Computadoras · 2026B</footer>
-
-<script type="module">
-  import mermaid from "https://cdn.jsdelivr.net/npm/mermaid@10.9.1/dist/mermaid.esm.min.mjs";
-  mermaid.initialize({ startOnLoad: true, theme: "neutral" });
-</script>
-</body>
-</html>
+<h2 id="problemas">Problemas y soluciones</h2><div class="card"><ul><li><b>Los testbenches no encontraban <code>tests/cases.vh</code> ni <code>tests/prog_expected.vh</code>.</b> Al crear el proyecto de ModelSim dentro de <code>src/</code>, las rutas relativas de los <code>`include</code> dejaban de apuntar a la carpeta correcta. <i>Solución:</i> compilar y simular desde la carpeta raíz del repositorio (<code>File → Change Directory</code>, <code>vlib work</code> y <code>vlog +incdir+. …</code>) o usar <code>run_modelsim.bat</code>.</li><li><b>El reporte no mostraba los resultados observados.</b> ModelSim antepone <code># </code> a cada línea del log y el lector en <code>tools/build_report.py</code> esperaba que empezaran con <code>CHK|</code>. <i>Solución:</i> se limpia ese prefijo antes de separar los campos.</li><li><b>ModelSim preguntaba «Are you sure you want to finish?» al terminar el testbench.</b> Lo provoca el <code>$finish</code>. <i>Solución:</i> ejecutar <code>onfinish stop</code> antes de <code>run -all</code>; en modo por lotes (<code>vsim -c … -do "run -all; quit -f"</code>) no ocurre.</li><li><b>Archivos generados en el repositorio.</b> La carpeta <code>work/</code>, <code>vsim.wlf</code> y <code>transcript</code> dependen de la máquina. <i>Solución:</i> se agregaron a <code>.gitignore</code>.</li></ul></div>
+<h2 id="conclusiones">Conclusiones individuales</h2><div class="card"><h4>Esther Jacqueline Bernardino Gómez</h4><p>Con este proyecto entendí cómo viajan los datos por el datapath monociclo y cómo la unidad de control activa las señales según el opcode. Corrí las pruebas en ModelSim y comprobé que los 22 casos y el programa completo pasaban. Lo que más me costó fue que los testbenches no encontraban la carpeta <code>tests</code> porque no estaba simulando desde la raíz del proyecto; al corregirlo entendí mejor cómo se organizan los archivos de una simulación. También aprendí a leer las formas de onda y a comparar lo esperado con lo obtenido.</p></div><div class="card"><h4>Daniel</h4><p><span class="todo">[COMPLETAR: conclusión de Daniel, escrita por él]</span></p></div>
+<h2 id="ia">Declaración de uso de IA</h2><div class="card"><p><b>Herramienta:</b> Claude (Anthropic). <b>Propósito:</b> generación inicial de la estructura del repositorio, módulos Verilog, testbenches, modelo de referencia en Python y plantilla de este reporte.</p><p><b>Conclusiones:</b> la conclusión de Esther Jacqueline Bernardino Gómez fue redactada con apoyo de Claude a partir de lo que ella hizo en el proyecto y revisada por ella.</p><p><b>Aportes incorporados:</b> los archivos de <code>src/</code>, <code>tb/</code>, <code>tools/</code>, <code>tests/</code> y la plantilla de <code>docs/</code>.</p><p><b>Validación:</b> el equipo compiló y simuló el diseño en ModelSim Intel FPGA Edition 2020.1 (0 errores, 0 advertencias): <code>tb_cases</code> con 22/22 casos correctos y <code>tb_program</code> con 34/34 comprobaciones correctas, y revisó las formas de onda de los recorridos R, I y J. Los resultados esperados de las pruebas están escritos de forma independiente en <code>tools/gen_tests.py</code> y se contrastaron con el modelo de referencia en Python (<code>tools/mips.py</code>). <span class="todo">[COMPLETAR: cambios hechos al código por el equipo y quién validó qué]</span></p></div>
+<h2 id="referencias">Referencias</h2><ul><li>D. A. Patterson y J. L. Hennessy, <i>Computer Organization and Design: The Hardware/Software Interface</i>, 5.ª ed., cap. 4.</li><li>Material, diagramas y prácticas del curso (diapositiva 17, datapath monociclo).</li><li>Documentación de ModelSim Intel FPGA Edition 2020.1 (y, opcionalmente, de Icarus Verilog y GTKWave). <span class="todo">[COMPLETAR: otras fuentes o código externo usado]</span></li></ul>
+<footer>Reporte generado con <code>tools/build_report.py</code>.</footer></main></body></html>
